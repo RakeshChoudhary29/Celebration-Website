@@ -4,9 +4,19 @@ import confetti from 'canvas-confetti';
 export type BurstKind = 'confetti' | 'hearts' | 'sparkles' | 'clover' | 'stars';
 
 let heart: confetti.Shape | undefined;
+/** Page palette (from the mode's theme); falls back to each kind's default colours. */
+let palette: string[] | undefined;
+export function setPalette(colors: string[]) {
+  palette = colors;
+}
 let clover: confetti.Shape | undefined;
 
 function shapes(kind: BurstKind): Partial<confetti.Options> {
+  const s = baseShapes(kind);
+  return palette && kind !== 'stars' ? { ...s, colors: palette } : s;
+}
+
+function baseShapes(kind: BurstKind): Partial<confetti.Options> {
   switch (kind) {
     case 'hearts':
       heart ??= confetti.shapeFromPath({
@@ -51,4 +61,37 @@ export function celebrate(kind: BurstKind, waves = 3) {
       confetti({ ...base, ...opts, particleCount: 40, angle: 120, spread: 60, origin: { x: 1, y: 0.75 } });
     }, i * 380);
   }
+}
+
+/** Welcome: two cannons from the bottom corners for ~1s. */
+export function sideCannons(kind: BurstKind) {
+  const opts = shapes(kind);
+  const end = Date.now() + 650;
+  const small = innerWidth < 640;
+  // star/emoji shapes read much "heavier" than paper confetti, so send fewer of them
+  const heavy = kind === 'sparkles' || kind === 'clover' || kind === 'stars';
+  let n = 0;
+  (function frame() {
+    if (heavy && n++ % 2) return void requestAnimationFrame(frame);
+    const common = { ...base, ...opts, particleCount: small ? 2 : 4, spread: 50, startVelocity: small ? 46 : 60, ticks: 200 };
+    confetti({ ...common, angle: 60, origin: { x: -0.02, y: 0.85 } });
+    confetti({ ...common, angle: 120, origin: { x: 1.02, y: 0.85 } });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+
+/** Gentle shower falling from the top (e.g. when the signature appears). */
+export function shower(kind: BurstKind) {
+  confetti({
+    ...base,
+    ...shapes(kind),
+    particleCount: innerWidth < 640 ? 30 : 60,
+    angle: 270,
+    spread: 150,
+    startVelocity: 12,
+    gravity: 0.55,
+    drift: 0.4,
+    ticks: 320,
+    origin: { x: 0.5, y: -0.15 },
+  });
 }

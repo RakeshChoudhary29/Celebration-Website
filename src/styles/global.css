@@ -29,50 +29,137 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+  /* one colour family: bright spotlight behind the card, darker edges */
+  background: radial-gradient(130% 95% at 50% 36%, var(--bg2) 0%, var(--bg1) 60%, var(--bg3) 100%);
 }
 .stage-bg .blob {
   position: absolute;
-  width: 70vmax;
-  height: 70vmax;
   border-radius: 9999px;
-  filter: blur(80px);
-  opacity: 0.35;
-  mix-blend-mode: screen;
+  filter: blur(70px);
   will-change: transform;
 }
 .stage-bg .blob-a {
-  background: radial-gradient(circle, var(--glow1), transparent 65%);
-  top: -30vmax;
-  left: -25vmax;
-  animation: drift-a 22s ease-in-out infinite alternate;
+  width: 60vmax;
+  height: 60vmax;
+  background: radial-gradient(circle, var(--glow1), transparent 62%);
+  opacity: 0.32;
+  top: -26vmax;
+  left: -18vmax;
+  animation: drift-a 24s ease-in-out infinite alternate;
 }
 .stage-bg .blob-b {
-  background: radial-gradient(circle, var(--glow2), transparent 65%);
-  bottom: -35vmax;
-  right: -25vmax;
-  animation: drift-b 26s ease-in-out infinite alternate;
+  width: 50vmax;
+  height: 50vmax;
+  background: radial-gradient(circle, var(--glow2), transparent 62%);
+  opacity: 0.22;
+  bottom: -24vmax;
+  right: -16vmax;
+  animation: drift-b 28s ease-in-out infinite alternate;
 }
 .stage-bg .vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, transparent 40%, rgb(0 0 0 / 0.55));
+  background: radial-gradient(ellipse at 50% 40%, transparent 50%, rgb(0 0 0 / 0.5));
 }
 @keyframes drift-a {
-  to { transform: translate(18vmax, 22vmax) scale(1.15); }
+  to { transform: translate(14vmax, 16vmax) scale(1.12); }
 }
 @keyframes drift-b {
-  to { transform: translate(-20vmax, -16vmax) scale(1.1); }
+  to { transform: translate(-14vmax, -12vmax) scale(1.08); }
 }
 
 /* ---------- Glass card ---------- */
 .glass {
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
   backdrop-filter: blur(18px) saturate(140%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.18),
     0 0 0 1px rgb(255 255 255 / 0.12),
     0 30px 80px -20px rgb(0 0 0 / 0.6);
+}
+
+/* Celebration card: slowly rotating glowing border + breathing halo */
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.card-glow {
+  isolation: isolate;
+}
+.card-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--spin),
+    transparent 0 12%,
+    var(--accent2) 25%,
+    var(--accent1) 33%,
+    transparent 48% 62%,
+    var(--glow2) 75%,
+    transparent 88%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: spin-border 7s linear infinite;
+  pointer-events: none;
+}
+.card-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 70px -6px color-mix(in srgb, var(--glow1) 70%, transparent);
+  opacity: 0.55;
+  animation: halo 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes spin-border {
+  to { --spin: 360deg; }
+}
+@keyframes halo {
+  50% { opacity: 1; }
+}
+
+/* Emoji floating around the card */
+.decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.decor span {
+  position: absolute;
+  font-size: clamp(1.35rem, 4.2vh, 2.3rem);
+  line-height: 1;
+  opacity: 0;
+  scale: 0.3;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35));
+  animation:
+    decor-in 0.9s var(--ease-spring) calc(1.3s + var(--i) * 140ms) forwards,
+    bob 5.5s ease-in-out calc(var(--i) * -0.9s) infinite;
+}
+.decor span:nth-child(1) { top: -0.9em; left: -0.35em; rotate: -14deg; }
+.decor span:nth-child(2) { top: -0.75em; right: 16%; rotate: 10deg; }
+.decor span:nth-child(3) { top: 30%; right: -0.75em; rotate: 12deg; }
+.decor span:nth-child(4) { bottom: 26%; left: -0.8em; rotate: -8deg; }
+/* Phones: the card spans the screen, so side emoji would sit on the text; keep the corners only. */
+@media (max-width: 639px) {
+  .decor span:nth-child(3),
+  .decor span:nth-child(4) { display: none; }
+}
+.decor span:nth-child(5) { bottom: -0.8em; right: -0.3em; rotate: 14deg; }
+.decor span:nth-child(6) { bottom: -0.85em; left: 22%; rotate: -10deg; }
+@keyframes decor-in {
+  to { opacity: 1; scale: 1; }
+}
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -9px; }
 }
 
 .text-accent {

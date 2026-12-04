@@ -70,8 +70,8 @@ None of this is in the deployed site: it is rendered only when `import.meta.env.
 ### 📱 Review on your phone
 
 1. Phone and computer on the **same Wi-Fi**.
-2. `npm run dev` and open http://localhost:4321/Celebration-Website/ on the computer.
-3. **Scan the QR code** in the "Review on your phone" card with the phone camera.
+2. Run `npm run dev`: a **QR code is printed right in the terminal**. Scan it with the phone camera.
+3. The dev home page (http://localhost:4321/Celebration-Website/) shows the same QR code in a "Review on your phone" card.
 4. On any page: DEV pill → **📱 Open this page on my phone** shows a QR code for exactly that page
    (names included).
 5. In dev, the admin builds links on your Wi-Fi address too, so its QR code, Open and WhatsApp buttons work
@@ -118,8 +118,9 @@ src/
 │   ├── bursts.ts                  ← confetti & heart explosions (canvas-confetti)
 │   ├── personalize.ts             ← reads + cleans ?to / from / msg / since
 │   ├── url.ts                     ← adds the /Celebration-Website/ base path
-│   ├── lan.ts, devPhone.ts        ← dev only: Wi-Fi address for the phone QR codes
+│   ├── lan.ts, devPhone.ts        ← dev only: Wi-Fi address for the phone QR codes (in the browser)
 └── styles/global.css              ← theme, glass card, animations, responsive sizing
+integrations/phone-qr.mjs          ← prints the phone QR code in the terminal on `npm run dev`
 ```
 
 ### How a page works
@@ -130,6 +131,13 @@ src/
    particle canvas and listens for taps.
 4. The headline rises in, the message types out, then the signature and buttons appear.
    Bespoke scenes (proposal, Valentine, birthday, sorry) add their own interactions on top.
+
+### Look & feel
+
+Each page has one colour family (`theme` in `modes.ts`): a bright spotlight behind the card fading to
+dark edges, a slowly rotating glowing border, a breathing halo, themed emoji floating around the card
+(`decor`), welcome confetti from both bottom corners, and a soft confetti shower when the signature appears
+(colours from `theme.confetti`).
 
 ### Add a new page
 

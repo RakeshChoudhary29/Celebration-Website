@@ -4,7 +4,7 @@
  * Every client script on the page imports this one module, so state is shared.
  */
 import { createField, type Field, type Kind } from './particles';
-import { burstAt, type BurstKind } from './bursts';
+import { burstAt, setPalette, shower, sideCannons, type BurstKind } from './bursts';
 import { applyParams, prefersReducedMotion, readParams, type Params } from './personalize';
 
 export interface ModeData {
@@ -12,6 +12,7 @@ export interface ModeData {
   messages: string[];
   effects: Kind[];
   burst: BurstKind;
+  confetti: string[];
 }
 
 let data: ModeData | undefined;
@@ -28,7 +29,7 @@ export function getParams(): Params {
 
 let field: Field | undefined;
 export function getField(): Field {
-  field ??= createField(document.getElementById('field') as HTMLCanvasElement, modeData().effects);
+  field ??= createField(document.getElementById('field') as HTMLCanvasElement, modeData().effects, { sparkle: modeData().confetti });
   return field;
 }
 
@@ -40,6 +41,10 @@ export function initStage() {
   applyParams(p);
   getField();
   const md = modeData();
+  setPalette(md.confetti);
+  // Welcome cannons as the headline lands, then a soft shower when the signature appears.
+  setTimeout(() => sideCannons(md.burst === 'stars' ? 'sparkles' : md.burst), 900);
+  document.addEventListener('greeting:done', () => shower(md.burst === 'hearts' ? 'hearts' : 'sparkles'), { once: true });
   let lastTap = 0;
   document.addEventListener('pointerdown', (e) => {
     if (!tap.enabled) return;

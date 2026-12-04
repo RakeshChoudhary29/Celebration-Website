@@ -23,8 +23,12 @@ const [before, after = ''] = headline.split('{to}');
 <section
   id={id}
   data-greeting
-  class:list={['greeting glass relative w-full max-w-xl rounded-[2rem] text-center', cls]}
+  class:list={['greeting glass card-glow relative w-full max-w-xl rounded-[2rem] text-center', cls]}
 >
+  <div class="decor" aria-hidden="true">
+    {mode.decor.map((e, i) => <span style={`--i:${i}`}>{e}</span>)}
+  </div>
+
   <div class="g-top reveal" style="--d:100ms">
     <slot name="top" />
   </div>

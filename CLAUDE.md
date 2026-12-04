@@ -74,7 +74,8 @@ and route it in `src/pages/[slug].astro`.
 - `npm run dev` → the home page becomes a **review menu** listing every mode ("With names" / "Blank") plus
   the admin link.
 - Every mode page shows a **DEV pill (top-left)**: prev/next, all modes, sample-names toggle, replay, admin.
-- **Phone testing:** `server.host: true` makes `npm run dev` listen on the Wi-Fi network. The dev home shows
+- **Phone testing:** `server.host: true` makes `npm run dev` listen on the Wi-Fi network.
+  `integrations/phone-qr.mjs` prints a scannable QR code in the terminal on `npm run dev`. The dev home shows
   a QR code for `http://<LAN-IP>:4321/Celebration-Website/` (`src/lib/lan.ts` + `devPhone.ts`), the DEV pill
   has "📱 Open this page on my phone", and in dev the admin builds links on the LAN address.
 - All of this is gated by `import.meta.env.DEV`, so it never reaches the production build. Astro's own dev
@@ -160,7 +161,11 @@ Choreography: background → centerpiece (100 ms) → headline (350 ms) → mess
 - **Accessibility**: `prefers-reduced-motion` turns off continuous animations and leaves a static
   decorative background. Keep text contrast at AA or better. Decorative layers get `aria-hidden="true"`.
 - **Audio**: none for now. If added later: never autoplay, show an optional 🔈 toggle.
-- **Visual mood**: dreamy dark + glow (deep gradients, glass cards, glowing particles) on every page.
+- **Visual mood**: dreamy dark + glow on every page. Each mode's `theme` stays in ONE colour family
+  (`bg` = edge / spotlight / corner); never blend unrelated hues (the old screen-blended blobs turned
+  muddy brown/olive). Every card gets `card-glow` (rotating conic border + halo) and floating `decor`
+  emoji (side ones hidden under 640px so they never cover text). Load → `sideCannons()`, signature →
+  `shower()`; star/emoji confetti is sent at half density because it reads heavier.
 - Use `backdrop-filter` **without** the `-webkit-` duplicate: the minifier otherwise drops the standard
   property and Chrome shows no blur.
 

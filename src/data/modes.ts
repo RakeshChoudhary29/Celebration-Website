@@ -26,12 +26,14 @@ export type Effect = 'sparkles' | 'hearts' | 'stars' | 'balloons';
 export type BurstKind = 'confetti' | 'hearts' | 'sparkles' | 'clover' | 'stars';
 
 export interface Theme {
-  /** Three stops of the background gradient. */
+  /** Background: [edge, centre spotlight, deep corner]. Keep all three in ONE colour family. */
   bg: [string, string, string];
-  /** Two colours for the slow-moving aurora blobs. */
+  /** Two soft glows (same family as bg, one slightly warmer/brighter). */
   glow: [string, string];
-  /** Accent gradient used for the name and highlights. */
+  /** Accent gradient used for the name, buttons and the card's glowing border. */
   accent: [string, string];
+  /** Confetti colours for this page (harmonised with the theme). */
+  confetti: string[];
 }
 
 export interface Mode {
@@ -54,6 +56,8 @@ export interface Mode {
   theme: Theme;
   /** Extra admin field: the anniversary start date (`since=YYYY-MM-DD`). */
   needsDate?: boolean;
+  /** Emoji that float gently around the card. */
+  decor: string[];
 }
 
 export const ADMIN_PATH = 'admin-kw5bzmu2/';
@@ -75,7 +79,8 @@ export const modes: Mode[] = [
     signoff: 'Gratefully yours',
     effects: ['sparkles'],
     burst: 'clover',
-    theme: { bg: ['#0b1026', '#1a1446', '#0b2a26'], glow: ['#f5c542', '#10b981'], accent: ['#fde68a', '#f5c542'] },
+    theme: { bg: ['#021d18', '#065f46', '#011410'], glow: ['#10b981', '#fbbf24'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#fbbf24', '#fde68a', '#34d399', '#6ee7b7', '#ffffff'] },
+    decor: ['🍀', '✨', '⭐', '🍀', '✨', '🌟'],
   },
   {
     id: 'lucky-propose',
@@ -92,7 +97,8 @@ export const modes: Mode[] = [
     signoff: 'Forever yours',
     effects: ['sparkles'],
     burst: 'clover',
-    theme: { bg: ['#0b1026', '#1a1446', '#0b2a26'], glow: ['#f5c542', '#10b981'], accent: ['#fde68a', '#f5c542'] },
+    theme: { bg: ['#021d18', '#065f46', '#011410'], glow: ['#10b981', '#fbbf24'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#fbbf24', '#fde68a', '#34d399', '#6ee7b7', '#ffffff'] },
+    decor: ['🍀', '✨', '⭐', '🍀', '✨', '🌟'],
   },
   {
     id: 'valentine',
@@ -110,7 +116,8 @@ export const modes: Mode[] = [
     signoff: 'All my love',
     effects: ['hearts'],
     burst: 'hearts',
-    theme: { bg: ['#1a0611', '#4c0519', '#2e1065'], glow: ['#e11d48', '#c026d3'], accent: ['#fecdd3', '#fb7185'] },
+    theme: { bg: ['#2a0510', '#9f1239', '#1f030b'], glow: ['#f43f5e', '#fb7185'], accent: ['#ffe4e6', '#fb7185'], confetti: ['#fb7185', '#f43f5e', '#fda4af', '#ffe4e6', '#ffffff'] },
+    decor: ['💖', '💕', '🌹', '💘', '💗', '💞'],
   },
   {
     id: 'birthday',
@@ -128,7 +135,8 @@ export const modes: Mode[] = [
     signoff: 'Lots of love',
     effects: ['sparkles'],
     burst: 'confetti',
-    theme: { bg: ['#120b2e', '#3b0764', '#0b1f3a'], glow: ['#f472b6', '#f59e0b'], accent: ['#fde68a', '#f9a8d4'] },
+    theme: { bg: ['#1e0b3a', '#6d28d9', '#14072b'], glow: ['#a855f7', '#f472b6'], accent: ['#fef08a', '#f9a8d4'], confetti: ['#facc15', '#f472b6', '#a78bfa', '#38bdf8', '#ffffff'] },
+    decor: ['🎈', '🎉', '🎁', '🎈', '✨', '🎊'],
   },
   {
     id: 'sorry',
@@ -146,7 +154,8 @@ export const modes: Mode[] = [
     signoff: 'Truly sorry',
     effects: ['sparkles'],
     burst: 'hearts',
-    theme: { bg: ['#0b1730', '#1e1b4b', '#0f172a'], glow: ['#60a5fa', '#a78bfa'], accent: ['#bfdbfe', '#c4b5fd'] },
+    theme: { bg: ['#071430', '#1e40af', '#030a1a'], glow: ['#60a5fa', '#a5b4fc'], accent: ['#dbeafe', '#93c5fd'], confetti: ['#93c5fd', '#bfdbfe', '#a5b4fc', '#fbcfe8', '#ffffff'] },
+    decor: ['💙', '🌸', '🤍', '💜', '🌷', '✨'],
   },
   {
     id: 'miss-you',
@@ -164,7 +173,8 @@ export const modes: Mode[] = [
     signoff: 'Missing you',
     effects: ['stars'],
     burst: 'stars',
-    theme: { bg: ['#030712', '#0b1240', '#1e1b4b'], glow: ['#6366f1', '#0ea5e9'], accent: ['#e0e7ff', '#a5b4fc'] },
+    theme: { bg: ['#04020d', '#312e81', '#020108'], glow: ['#6366f1', '#a78bfa'], accent: ['#ede9fe', '#a5b4fc'], confetti: ['#ffffff', '#e0e7ff', '#c4b5fd', '#fef9c3'] },
+    decor: ['⭐', '✨', '💫', '🌟', '✨', '💙'],
   },
   {
     id: 'anniversary',
@@ -182,7 +192,8 @@ export const modes: Mode[] = [
     signoff: 'Always yours',
     effects: ['hearts', 'sparkles'],
     burst: 'hearts',
-    theme: { bg: ['#1c0a1f', '#4a044e', '#3b0a1a'], glow: ['#f43f5e', '#f59e0b'], accent: ['#fde68a', '#fda4af'] },
+    theme: { bg: ['#2a0716', '#9d174d', '#1a040d'], glow: ['#ec4899', '#fbbf24'], accent: ['#fde68a', '#fda4af'], confetti: ['#fda4af', '#f472b6', '#fde68a', '#fbbf24', '#ffffff'] },
+    decor: ['💞', '🥂', '🌹', '💍', '💖', '✨'],
     needsDate: true,
   },
   {
@@ -201,7 +212,8 @@ export const modes: Mode[] = [
     signoff: 'Your friend',
     effects: ['balloons', 'sparkles'],
     burst: 'confetti',
-    theme: { bg: ['#0b1630', '#134e4a', '#1e1b4b'], glow: ['#14b8a6', '#f472b6'], accent: ['#99f6e4', '#f9a8d4'] },
+    theme: { bg: ['#03211f', '#0f766e', '#021715'], glow: ['#14b8a6', '#38bdf8'], accent: ['#ccfbf1', '#7dd3fc'], confetti: ['#2dd4bf', '#7dd3fc', '#fde68a', '#f9a8d4', '#ffffff'] },
+    decor: ['🎈', '🫶', '🌼', '🎈', '✨', '😄'],
   },
   {
     id: 'good-luck',
@@ -219,7 +231,8 @@ export const modes: Mode[] = [
     signoff: 'Cheering for you',
     effects: ['sparkles'],
     burst: 'sparkles',
-    theme: { bg: ['#071a14', '#064e3b', '#0b1026'], glow: ['#22c55e', '#eab308'], accent: ['#fef08a', '#86efac'] },
+    theme: { bg: ['#1a0b02', '#c2410c', '#0d0501'], glow: ['#f97316', '#facc15'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#facc15', '#fb923c', '#fde68a', '#fef3c7', '#ffffff'] },
+    decor: ['🍀', '⭐', '💪', '✨', '🌟', '🎯'],
   },
 ];
 
