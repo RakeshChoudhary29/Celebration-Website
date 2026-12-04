@@ -189,3 +189,9 @@ export interface Celebration {
 4. **Phase 3: hubs + creator**: home hub, `/celebrate/`, `/valentine/` week timeline, `/admin/` link generator.
 5. **Phase 4: polish**: OG images, a 404 page (`src/pages/404.astro`, which GitHub Pages serves automatically), favicon, optional music, Lighthouse score above 95.
 6. **Phase 5: more occasions**: Diwali, Birthday, Holi, Valentine week days, Eid, Thanksgiving, and so on.
+
+## Git workflow
+
+- Work directly on `main`. Commit and push to `origin main` without asking. Every push deploys to GitHub Pages.
+- Before pushing, run `npm run build` and make sure it passes.
+- Remote: https://github.com/RakeshChoudhary29/Celebration-Website
