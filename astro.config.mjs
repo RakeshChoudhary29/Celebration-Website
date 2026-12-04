@@ -13,6 +13,9 @@ export default defineConfig({
   trailingSlash: 'always',
   // Our own DEV review menu (src/components/DevNav.astro) replaces Astro's toolbar.
   devToolbar: { enabled: false },
+  // Listen on the local network in `npm run dev` so a phone on the same Wi-Fi can open it
+  // (scan the QR code on the dev home page). Has no effect on the static build.
+  server: { host: true },
   vite: {
     plugins: [tailwindcss()],
   },

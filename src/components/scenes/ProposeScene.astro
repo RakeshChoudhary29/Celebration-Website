@@ -17,12 +17,12 @@ const { mode } = Astro.props;
 
 <div class="grid w-full place-items-center">
   <Greeting mode={mode} id="scene-thanks" class="[grid-area:1/1]">
-    <div slot="top" class="orbit-wrap mb-6 size-28 sm:size-32">
+    <div slot="top" class="orbit-wrap cp">
       <div class="orbit"></div>
       <div class="orbit reverse"></div>
-      <span class="centerpiece text-6xl sm:text-7xl">🍀</span>
+      <span class="centerpiece cp-emoji">🍀</span>
     </div>
-    <div slot="actions" class="mt-8 min-h-14">
+    <div slot="actions" class="g-sign min-h-14">
       <button id="more" type="button" class="later btn btn-ghost pulse-ring invisible" aria-hidden="true" tabindex="-1">
         There’s one more thing <span aria-hidden="true">💌</span>
       </button>
@@ -30,12 +30,12 @@ const { mode } = Astro.props;
   </Greeting>
 
   <section id="scene-love" hidden class="w-full max-w-xl px-2 text-center [grid-area:1/1]" aria-live="polite">
-    <div class="love-heart mx-auto mb-4 text-[7.5rem] leading-none sm:text-[9rem]" aria-hidden="true">❤️</div>
-    <h2 class="love-line font-display text-[clamp(2.8rem,12vw,5.5rem)] leading-[1.02] font-extrabold tracking-tight text-balance">
+    <div class="love-heart mx-auto mb-[clamp(0.5rem,2vh,1rem)] text-[clamp(4rem,17vh,9rem)] leading-none" aria-hidden="true">❤️</div>
+    <h2 class="love-line font-display text-[clamp(2.2rem,min(12vw,9vh),5.5rem)] leading-[1.02] font-extrabold tracking-tight text-balance">
       I love you<span data-to-wrap hidden>, <span class="text-accent" data-slot="to"></span></span>
     </h2>
-    <p id="ask-line" class="love-line mt-5 font-display text-2xl text-white/90 italic sm:text-3xl" style="--d:1600ms">Will you be mine?</p>
-    <div class="love-line mt-9 flex flex-wrap items-center justify-center gap-3" style="--d:2600ms" id="answers">
+    <p id="ask-line" class="love-line mt-[clamp(0.5rem,2.2vh,1.25rem)] font-display text-2xl text-white/90 italic sm:text-3xl" style="--d:1600ms">Will you be mine?</p>
+    <div class="love-line mt-[clamp(1rem,4vh,2.25rem)] flex flex-wrap items-center justify-center gap-3" style="--d:2600ms" id="answers">
       <button type="button" class="btn btn-primary px-8 text-lg" data-yes>Yes <span aria-hidden="true">💍</span></button>
       <button type="button" class="btn btn-primary px-8 text-lg" data-yes>Yes <span aria-hidden="true">😄</span></button>
     </div>

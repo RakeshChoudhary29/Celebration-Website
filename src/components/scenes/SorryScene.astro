@@ -14,13 +14,13 @@ const { mode } = Astro.props;
 ---
 
 <Greeting mode={mode}>
-  <div slot="top" class="mb-5">
-    <span id="face" class="centerpiece inline-block text-7xl sm:text-8xl" aria-hidden="true">🥺</span>
+  <div slot="top">
+    <span id="face" class="centerpiece cp-emoji-lg inline-block" aria-hidden="true">🥺</span>
   </div>
 
-  <div slot="actions" class="mt-8" data-after>
+  <div slot="actions" class="g-sign" data-after>
     <p id="ask-line" class="font-display text-2xl text-white italic">Forgive me?</p>
-    <div id="ask" class="mt-5 flex flex-wrap items-center justify-center gap-3">
+    <div id="ask" class="mt-[clamp(0.75rem,2.4vh,1.25rem)] flex flex-wrap items-center justify-center gap-3">
       <button id="yes" type="button" class="btn btn-primary px-8 text-lg">Yes, I forgive you <span aria-hidden="true">💛</span></button>
       <button id="no" type="button" class="btn btn-ghost px-6">No</button>
     </div>

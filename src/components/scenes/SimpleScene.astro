@@ -28,24 +28,24 @@ const icon = centerpiece[mode.id];
 <Greeting mode={mode}>
   {
     icon && (
-      <div slot="top" class="orbit-wrap mb-6 size-28 sm:size-32">
+      <div slot="top" class="orbit-wrap cp">
         <div class="orbit" />
         <div class="orbit reverse" />
-        <span class:list={['centerpiece text-6xl sm:text-7xl', mode.id === 'anniversary' && 'heartbeat']}>{icon}</span>
+        <span class:list={['centerpiece cp-emoji', mode.id === 'anniversary' && 'heartbeat']}>{icon}</span>
       </div>
     )
   }
-  {mode.id === 'miss-you' && <p slot="top" class="mb-4 text-xs tracking-[0.35em] text-white/50 uppercase">Same moon, same sky</p>}
-  {mode.id === 'good-luck' && <p slot="top" class="mb-3 text-xs tracking-[0.35em] text-white/55 uppercase">You’ve got this</p>}
+  {mode.id === 'miss-you' && <p slot="top" class="text-xs tracking-[0.35em] text-white/50 uppercase">Same moon, same sky</p>}
+  {mode.id === 'good-luck' && <p slot="top" class="mt-3 text-xs tracking-[0.35em] text-white/55 uppercase">You’ve got this</p>}
 
   {
     mode.id === 'anniversary' && (
-      <div id="together" data-after hidden class="mt-8">
+      <div id="together" data-after hidden class="g-sign">
         <p class="text-xs tracking-[0.25em] text-white/55 uppercase">Together for</p>
-        <div class="mt-3 grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="mx-auto mt-3 grid max-w-sm grid-cols-3 gap-2.5 sm:gap-3">
           {['years', 'months', 'days'].map((u) => (
-            <div class="rounded-2xl bg-white/8 px-2 py-3 ring-1 ring-white/15">
-              <div class="font-display text-accent text-4xl font-extrabold tabular-nums sm:text-5xl" data-count={u}>
+            <div class="rounded-2xl bg-white/8 px-2 py-[clamp(0.4rem,1.4vh,0.75rem)] ring-1 ring-white/15">
+              <div class="count-num font-display text-accent font-extrabold tabular-nums" data-count={u}>
                 0
               </div>
               <div class="mt-1 text-[11px] tracking-[0.2em] text-white/60 uppercase" data-unit={u}>

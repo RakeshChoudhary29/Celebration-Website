@@ -5,6 +5,7 @@
  */
 import { modes, ADMIN_PATH } from '../data/modes';
 import { url } from '../lib/url';
+import { lanOrigin } from '../lib/devPhone';
 
 interface Props {
   current: string;
@@ -13,20 +14,22 @@ const { current } = Astro.props;
 const i = modes.findIndex((m) => m.slug === current);
 const prev = modes[(i - 1 + modes.length) % modes.length];
 const next = modes[(i + 1) % modes.length];
+const lan = lanOrigin(Astro.url)?.origin ?? '';
 ---
 
 <nav
   data-no-burst
   id="dev-nav"
+  data-lan={lan}
   class="fixed top-3 left-3 z-50 font-sans text-sm text-white"
   aria-label="Dev review menu"
 >
   <details class="group">
     <summary
-      class="flex cursor-pointer list-none items-center gap-2 rounded-full bg-black/60 px-3 py-2 ring-1 ring-white/20 backdrop-blur select-none"
+      class="flex cursor-pointer list-none items-center gap-2 rounded-full bg-black/60 px-2.5 py-1.5 sm:px-3 sm:py-2 ring-1 ring-white/20 backdrop-blur select-none"
     >
       <span class="rounded bg-amber-400 px-1.5 text-[10px] font-bold text-black">DEV</span>
-      <span>{modes[i]?.emoji} {modes[i]?.title}</span>
+      <span>{modes[i]?.emoji}<span class="hidden sm:inline"> {modes[i]?.title}</span></span>
       <span class="text-white/60 group-open:rotate-180">▾</span>
     </summary>
     <div
@@ -60,6 +63,11 @@ const next = modes[(i + 1) % modes.length];
         <button type="button" id="dev-replay" class="flex-1 rounded-lg px-2 py-1.5 hover:bg-white/10">↻ Replay</button>
         <a href={url(ADMIN_PATH)} class="flex-1 rounded-lg px-2 py-1.5 text-center hover:bg-white/10">⚙ Admin</a>
       </div>
+      <button type="button" id="dev-phone" class="mt-1 w-full rounded-lg bg-white/10 px-2 py-1.5 hover:bg-white/20">📱 Open this page on my phone</button>
+      <div id="dev-qr" hidden class="mt-2 text-center">
+        <canvas id="dev-qr-canvas" class="mx-auto rounded-xl bg-white p-1.5"></canvas>
+        <p id="dev-qr-url" class="mt-1.5 font-mono text-[10px] break-all text-white/55"></p>
+      </div>
     </div>
   </details>
 </nav>
@@ -78,4 +86,16 @@ const next = modes[(i + 1) % modes.length];
     location.href = location.pathname + (box.checked ? SAMPLE : '');
   });
   document.getElementById('dev-replay')!.addEventListener('click', () => location.reload());
+
+  // QR code of THIS page (with its names) on the computer's Wi-Fi address.
+  document.getElementById('dev-phone')!.addEventListener('click', async () => {
+    const box = document.getElementById('dev-qr')!;
+    box.hidden = !box.hidden;
+    if (box.hidden) return;
+    const lan = document.getElementById('dev-nav')!.dataset.lan;
+    const link = (lan || location.origin) + location.pathname + location.search;
+    const QR = await import('qrcode');
+    await QR.toCanvas(document.getElementById('dev-qr-canvas') as HTMLCanvasElement, link, { width: 180, margin: 1 });
+    document.getElementById('dev-qr-url')!.textContent = lan ? link : 'No Wi-Fi address found: ' + link;
+  });
 </script>

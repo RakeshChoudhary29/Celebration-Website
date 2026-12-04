@@ -23,14 +23,14 @@ const [before, after = ''] = headline.split('{to}');
 <section
   id={id}
   data-greeting
-  class:list={['glass relative w-full max-w-xl rounded-[2rem] px-6 py-9 text-center sm:px-12 sm:py-12', cls]}
+  class:list={['greeting glass relative w-full max-w-xl rounded-[2rem] text-center', cls]}
 >
-  <div class="reveal" style="--d:100ms">
+  <div class="g-top reveal" style="--d:100ms">
     <slot name="top" />
   </div>
 
   <h1
-    class="reveal font-display text-[clamp(2.1rem,8.5vw,3.9rem)] leading-[1.06] font-extrabold tracking-tight text-balance"
+    class="g-title reveal font-display leading-[1.06] font-extrabold tracking-tight text-balance"
     style="--d:350ms"
     data-headline
   >
@@ -39,15 +39,15 @@ const [before, after = ''] = headline.split('{to}');
 
   <p
     data-slot="msg"
-    class="later mx-auto mt-6 max-w-md text-[1.06rem] leading-relaxed text-pretty text-white/85 sm:text-lg"
+    class="g-msg later mx-auto max-w-md leading-relaxed text-pretty text-white/85"
   >
   </p>
 
   <slot />
 
-  <p data-after data-from-wrap hidden class="mt-8">
+  <p data-after data-from-wrap hidden class="g-sign">
     <span class="block text-xs font-medium tracking-[0.25em] text-white/55 uppercase">{mode.signoff}</span>
-    <span class="font-script text-accent mt-1 inline-block text-4xl" data-slot="from"></span>
+    <span class="g-sign-name font-script text-accent mt-1 inline-block" data-slot="from"></span>
   </p>
 
   <slot name="actions" />

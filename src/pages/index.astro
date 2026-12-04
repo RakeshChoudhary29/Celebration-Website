@@ -9,6 +9,19 @@ import { modes, ADMIN_PATH } from '../data/modes';
 import { url } from '../lib/url';
 
 const dev = import.meta.env.DEV;
+
+// DEV only: QR code so a phone on the same Wi-Fi can open this menu.
+let phone: { url: string; svg: string; others: string[] } | null = null;
+if (dev) {
+  const { lanOrigin } = await import('../lib/devPhone');
+  const QR = await import('qrcode');
+  const lan = lanOrigin(Astro.url);
+  if (lan) {
+    const link = lan.origin + url('');
+    const svg = await QR.toString(link, { type: 'svg', margin: 1, color: { dark: '#0b1026', light: '#ffffff' } });
+    phone = { url: link, svg, others: lan.others.map((o) => o + url('')) };
+  }
+}
 const SAMPLE = '?to=Priya+Sharma&from=Rakesh&since=2022-02-14';
 const groups = [
   { name: 'Love', items: modes.filter((m) => m.group === 'love') },
@@ -35,6 +48,34 @@ const groups = [
           between modes, toggle names and replay. None of this exists in the deployed site.
         </p>
         <a href={url(ADMIN_PATH)} class="btn btn-primary mt-6">⚙ Open admin link generator</a>
+
+        <section class="glass mt-8 flex flex-col items-center gap-5 rounded-3xl p-5 sm:flex-row sm:items-start sm:p-6">
+          {phone ? (
+            <div class="w-44 shrink-0 overflow-hidden rounded-2xl bg-white p-2" set:html={phone.svg} />
+          ) : (
+            <div class="grid size-44 shrink-0 place-items-center rounded-2xl bg-white/10 text-5xl">📵</div>
+          )}
+          <div class="text-center sm:text-left">
+            <h2 class="font-display text-2xl font-bold">📱 Review on your phone</h2>
+            {phone ? (
+              <>
+                <p class="mt-2 text-white/75">
+                  Scan with your phone camera (same Wi-Fi as this computer). It opens this menu, and every page
+                  has a 📱 button in the DEV pill to jump straight to that page on your phone.
+                </p>
+                <a href={phone.url} class="mt-3 inline-block font-mono text-sm break-all text-pink-200 underline-offset-2 hover:underline">{phone.url}</a>
+                {phone.others.length > 0 && (
+                  <p class="mt-2 text-xs text-white/50">Not opening? Try: {phone.others.join('  ·  ')}</p>
+                )}
+                <p class="mt-2 text-xs text-white/50">
+                  Still not opening? Allow Node.js on <b>Private networks</b> in Windows Firewall, then restart <code>npm run dev</code>.
+                </p>
+              </>
+            ) : (
+              <p class="mt-2 text-white/75">No Wi-Fi/Ethernet address found. Connect this computer to Wi-Fi and reload.</p>
+            )}
+          </div>
+        </section>
 
         {groups.map((g) => (
           <section class="mt-10">

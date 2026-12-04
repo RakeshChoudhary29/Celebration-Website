@@ -74,8 +74,22 @@ and route it in `src/pages/[slug].astro`.
 - `npm run dev` → the home page becomes a **review menu** listing every mode ("With names" / "Blank") plus
   the admin link.
 - Every mode page shows a **DEV pill (top-left)**: prev/next, all modes, sample-names toggle, replay, admin.
-- Both are gated by `import.meta.env.DEV`, so they never reach the production build. Astro's own dev
+- **Phone testing:** `server.host: true` makes `npm run dev` listen on the Wi-Fi network. The dev home shows
+  a QR code for `http://<LAN-IP>:4321/Celebration-Website/` (`src/lib/lan.ts` + `devPhone.ts`), the DEV pill
+  has "📱 Open this page on my phone", and in dev the admin builds links on the LAN address.
+- All of this is gated by `import.meta.env.DEV`, so it never reaches the production build. Astro's own dev
   toolbar is disabled in `astro.config.mjs` because it covered the pill.
+
+## Responsive rules
+
+- Check every change at 320×568, 375×812, 414×896, 812×375 (landscape phone), 768×1024, 1024×768,
+  1366×768 and 1920×1080: no horizontal scroll, the card fits the viewport without scrolling.
+- Card sizing lives in `global.css` ("Responsive sizing"): `.g-title`, `.g-msg`, `.g-sign`, `.cp`,
+  `.cp-emoji(-lg)`, `.cake`, `.count-num` use `clamp()` with **both** `vw` and `vh`, so short screens
+  shrink too. Use these classes instead of fixed `text-7xl`/`size-32` in scenes.
+- Landscape phones (`orientation: landscape` and `max-height: 540px`) switch the card to two columns
+  (art left, words right). `.stage-main` uses `justify-content: safe center` so tall content never clips.
+- Headless screenshots of the glass card sometimes show a duplicated band; re-shoot before "fixing" it.
 
 ## Personalization (URL params)
 
@@ -167,6 +181,7 @@ Choreography: background → centerpiece (100 ms) → headline (350 ms) → mess
 
 ## Git workflow
 
-- Work directly on `main`. Commit and push to `origin main` without asking. Every push deploys to GitHub Pages.
-- Before pushing, run `npm run build` and make sure it passes.
+- Day-to-day work happens on the **`dev` branch**: commit there and test locally (desktop + phone).
+- `main` deploys to GitHub Pages on every push. Merge `dev` → `main` only when the user says it is ready.
+- Before committing, run `npm run build` and make sure it passes.
 - Remote: https://github.com/RakeshChoudhary29/Celebration-Website

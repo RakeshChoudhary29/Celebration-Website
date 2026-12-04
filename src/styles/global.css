@@ -244,3 +244,113 @@
 @keyframes spin {
   to { transform: rotate(1turn); }
 }
+
+/* ---------- Responsive sizing (width AND height aware) ----------
+   Phones (portrait) use width-driven sizes; short screens (small phones, laptops,
+   landscape phones) shrink by height so the whole card fits without scrolling. */
+.stage-main {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  /* "safe" keeps tall content scrollable instead of clipping its top */
+  justify-content: safe center;
+  gap: clamp(0.75rem, 2.5vh, 1.5rem);
+  padding: max(clamp(1rem, 4vh, 2.5rem), env(safe-area-inset-top)) clamp(0.875rem, 4vw, 1.5rem)
+    max(clamp(1rem, 3vh, 2rem), env(safe-area-inset-bottom));
+}
+.greeting {
+  padding: clamp(1.4rem, 4.5vh, 3rem) clamp(1.15rem, 5vw, 3rem);
+}
+.g-top:has(> *) {
+  margin-bottom: clamp(0.6rem, 2.4vh, 1.5rem);
+}
+.g-title {
+  font-size: clamp(1.75rem, min(8.6vw, 6.2vh), 3.9rem);
+}
+.g-msg {
+  margin-top: clamp(0.7rem, 2.4vh, 1.5rem);
+  font-size: clamp(0.98rem, min(4.3vw, 2.2vh), 1.125rem);
+}
+.g-sign {
+  margin-top: clamp(1rem, 3.4vh, 2rem);
+}
+.g-sign-name {
+  font-size: clamp(1.9rem, 4.6vh, 2.25rem);
+}
+.cp {
+  width: clamp(4.5rem, 14vh, 8rem);
+  aspect-ratio: 1;
+}
+.cp-emoji {
+  font-size: clamp(2.6rem, 8vh, 4.5rem);
+}
+.cp-emoji-lg {
+  font-size: clamp(3.2rem, 10vh, 6rem);
+}
+.count-num {
+  font-size: clamp(1.75rem, 5.2vh, 3rem);
+}
+.cake {
+  width: clamp(9.5rem, 27vh, 16rem);
+}
+
+/* Landscape phones: two columns (art left, words right) so it fits a 375px-tall screen. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .greeting {
+    max-width: 48rem;
+    padding: 1.1rem 1.5rem;
+  }
+  .greeting:has(.g-top :is(.orbit-wrap, .centerpiece, .cake)) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.75rem;
+    align-items: center;
+  }
+  .greeting:has(.g-top :is(.orbit-wrap, .centerpiece, .cake)) > * {
+    grid-column: 2;
+  }
+  .greeting:has(.g-top :is(.orbit-wrap, .centerpiece, .cake)) > .g-top {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    margin: 0;
+  }
+  .g-title {
+    font-size: clamp(1.5rem, 8.5vh, 2.4rem);
+  }
+  .g-msg {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .g-sign {
+    margin-top: 0.6rem;
+  }
+  .g-sign-name {
+    font-size: 1.75rem;
+  }
+  .cp {
+    width: clamp(4.5rem, 26vh, 7rem);
+  }
+  .cp-emoji {
+    font-size: clamp(2.5rem, 14vh, 4rem);
+  }
+  .cp-emoji-lg {
+    font-size: clamp(3rem, 18vh, 5rem);
+  }
+  .cake {
+    width: clamp(8rem, 40vh, 12rem);
+  }
+}
+
+/* Very short portrait screens (iPhone SE 1st gen, small Androids) */
+@media (orientation: portrait) and (max-height: 640px) {
+  .greeting {
+    padding-block: 1.1rem;
+  }
+  .g-sign {
+    margin-top: 0.7rem;
+  }
+  .g-sign-name {
+    font-size: 1.75rem;
+  }
+}

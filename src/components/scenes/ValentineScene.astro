@@ -13,13 +13,13 @@ const { mode } = Astro.props;
 ---
 
 <Greeting mode={mode}>
-  <div slot="top" class="mb-5">
-    <span class="centerpiece heartbeat text-7xl sm:text-8xl" aria-hidden="true">💘</span>
+  <div slot="top">
+    <span class="centerpiece heartbeat cp-emoji-lg" aria-hidden="true">💘</span>
   </div>
 
-  <p id="ask-sub" class="reveal mt-4 text-white/70" style="--d:900ms">I have a very important question…</p>
+  <p id="ask-sub" class="reveal mt-[clamp(0.5rem,2vh,1rem)] text-white/70" style="--d:900ms">I have a very important question…</p>
 
-  <div slot="actions" id="ask" class="reveal relative mt-9 flex min-h-16 items-center justify-center gap-4" style="--d:1500ms">
+  <div slot="actions" id="ask" class="reveal relative mt-[clamp(1rem,4vh,2.25rem)] flex min-h-16 items-center justify-center gap-4" style="--d:1500ms">
     <button id="yes" type="button" class="btn btn-primary px-9 text-lg transition-transform">
       Yes <span aria-hidden="true">💖</span>
     </button>
@@ -55,15 +55,15 @@ const { mode } = Astro.props;
     const pad = 16;
     const maxX = innerWidth - r.width - pad;
     const maxY = innerHeight - r.height - pad;
-    const yr = yes.getBoundingClientRect();
+    const avoid = [yes, document.querySelector('[data-headline]')!].map((el) => el.getBoundingClientRect());
     let x = 0;
     let y = 0;
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 40; i++) {
       x = pad + Math.random() * Math.max(0, maxX - pad);
       y = pad + Math.random() * Math.max(0, maxY - pad);
-      const overlapsYes = x < yr.right + 12 && x + r.width > yr.left - 12 && y < yr.bottom + 12 && y + r.height > yr.top - 12;
+      const overlaps = avoid.some((a) => x < a.right + 12 && x + r.width > a.left - 12 && y < a.bottom + 12 && y + r.height > a.top - 12);
       const farEnough = Math.hypot(x - r.left, y - r.top) > 120;
-      if (!overlapsYes && farEnough) break;
+      if (!overlaps && farEnough) break;
     }
     // the glass card's backdrop-filter would trap position:fixed, so move to <body>
     if (no.parentElement !== document.body) document.body.appendChild(no);

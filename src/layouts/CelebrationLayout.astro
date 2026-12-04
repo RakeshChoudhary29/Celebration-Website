@@ -39,17 +39,16 @@ const dev = import.meta.env.DEV;
 
     <canvas id="field" class="pointer-events-none fixed inset-0 z-[1] h-full w-full" aria-hidden="true"></canvas>
 
-    <main class="relative z-10 grid min-h-dvh place-items-center px-4 py-10 sm:px-6">
+    <main class="stage-main relative z-10">
       <slot />
-    </main>
-
-    <p
+      <p
       id="tap-hint"
-      class="later pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 text-center text-xs tracking-[0.2em] text-white/45 uppercase"
+      class="later pointer-events-none text-center text-xs tracking-[0.2em] text-white/45 uppercase"
       aria-hidden="true"
     >
       Tap anywhere ✨
     </p>
+    </main>
 
     {dev && <DevNav current={mode.slug} />}
   </div>
