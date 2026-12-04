@@ -11,6 +11,8 @@ export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
   trailingSlash: 'always',
+  // Our own DEV review menu (src/components/DevNav.astro) replaces Astro's toolbar.
+  devToolbar: { enabled: false },
   vite: {
     plugins: [tailwindcss()],
   },

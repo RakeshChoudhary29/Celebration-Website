@@ -1,0 +1,118 @@
+/**
+ * Shared, per-page client state for a celebration page: the mode data embedded by the
+ * layout, the ambient particle field, the tap-burst kind and the greeting choreography.
+ * Every client script on the page imports this one module, so state is shared.
+ */
+import { createField, type Field, type Kind } from './particles';
+import { burstAt, type BurstKind } from './bursts';
+import { applyParams, prefersReducedMotion, readParams, type Params } from './personalize';
+
+export interface ModeData {
+  id: string;
+  messages: string[];
+  effects: Kind[];
+  burst: BurstKind;
+}
+
+let data: ModeData | undefined;
+export function modeData(): ModeData {
+  data ??= JSON.parse(document.getElementById('mode-data')!.textContent!) as ModeData;
+  return data;
+}
+
+let params: Params | undefined;
+export function getParams(): Params {
+  params ??= readParams();
+  return params;
+}
+
+let field: Field | undefined;
+export function getField(): Field {
+  field ??= createField(document.getElementById('field') as HTMLCanvasElement, modeData().effects);
+  return field;
+}
+
+/** Tap-anywhere burst kind; scenes may change it (e.g. sparkles → hearts). */
+export const tap = { kind: undefined as BurstKind | undefined, enabled: true };
+
+export function initStage() {
+  const p = getParams();
+  applyParams(p);
+  getField();
+  const md = modeData();
+  let lastTap = 0;
+  document.addEventListener('pointerdown', (e) => {
+    if (!tap.enabled) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button, a, input, textarea, select, label, [role="button"], [data-no-burst]')) return;
+    const now = performance.now();
+    if (now - lastTap < 220) return;
+    lastTap = now;
+    burstAt(e.clientX, e.clientY, tap.kind ?? md.burst);
+    if (md.effects.includes('stars')) getField().shoot(e.clientX, e.clientY);
+  });
+}
+
+/* ---------------- Greeting choreography ---------------- */
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Type text into `el`, keeping the final layout reserved by a hidden ghost copy. */
+export async function typeInto(el: HTMLElement, text: string, cps = 42) {
+  el.setAttribute('aria-label', text);
+  if (prefersReducedMotion()) {
+    el.textContent = text;
+    return;
+  }
+  const typed = document.createElement('span');
+  const caret = document.createElement('span');
+  const ghost = document.createElement('span');
+  typed.setAttribute('aria-hidden', 'true');
+  caret.className = 'tw-caret';
+  caret.setAttribute('aria-hidden', 'true');
+  ghost.className = 'tw-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.textContent = text;
+  el.replaceChildren(typed, caret, ghost);
+  const chars = Array.from(text);
+  for (let i = 0; i < chars.length; i++) {
+    typed.textContent += chars[i];
+    ghost.textContent = chars.slice(i + 1).join('');
+    const ch = chars[i];
+    await sleep(/[.,!?…—]/.test(ch) ? 1000 / cps + 160 : 1000 / cps);
+  }
+  await sleep(500);
+  caret.remove();
+  ghost.remove();
+}
+
+/** Reveal elements one after another with a small stagger. */
+export async function revealSeq(els: Iterable<Element>, stagger = 260) {
+  for (const el of els) {
+    if ((el as HTMLElement).hidden) continue;
+    el.classList.add('is-in');
+    await sleep(stagger);
+  }
+}
+
+let started = false;
+/**
+ * Run the greeting inside `[data-greeting]`: type the message, then reveal every
+ * `[data-after]` element (signature, hints, buttons) in order. Fires `greeting:done`.
+ */
+export async function startGreeting(root: ParentNode = document) {
+  if (started) return;
+  started = true;
+  const msgEl = root.querySelector<HTMLElement>('[data-slot="msg"]');
+  if (msgEl) {
+    const p = getParams();
+    const msgs = modeData().messages;
+    const text = p.msg || msgs[Math.floor(Math.random() * msgs.length)];
+    msgEl.classList.add('is-in');
+    await typeInto(msgEl, text);
+  }
+  await revealSeq(root.querySelectorAll('[data-after]'));
+  document.dispatchEvent(new CustomEvent('greeting:done'));
+}
+
+export const wait = sleep;

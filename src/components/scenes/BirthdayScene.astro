@@ -1,0 +1,150 @@
+---
+/**
+ * Birthday: a cake with three candles. Tap a candle (or "Blow them all") to blow it out;
+ * when every flame is out → confetti, then the birthday message types out.
+ */
+import Greeting from '../Greeting.astro';
+import type { Mode } from '../../data/modes';
+
+interface Props {
+  mode: Mode;
+}
+const { mode } = Astro.props;
+const candles = [72, 100, 128];
+const sprinkles = [
+  [40, 132, 20, '#fde68a'], [58, 145, 70, '#93c5fd'], [80, 128, -30, '#ffffff'], [104, 142, 15, '#a7f3d0'],
+  [126, 130, 60, '#fde68a'], [146, 144, -20, '#c4b5fd'], [160, 128, 40, '#ffffff'], [68, 86, 30, '#fde68a'],
+  [94, 92, -40, '#ffffff'], [118, 84, 10, '#f9a8d4'], [136, 94, 70, '#a7f3d0'],
+] as const;
+---
+
+<Greeting mode={mode}>
+  <div slot="top" class="mb-4">
+    <p class="mb-1 text-xs tracking-[0.3em] text-white/55 uppercase">Make a wish</p>
+    <svg id="cake" viewBox="0 0 200 172" class="mx-auto w-56 overflow-visible sm:w-64" role="img" aria-label="Birthday cake with candles">
+      <defs>
+        <linearGradient id="tier1" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#f9a8d4" /><stop offset="1" stop-color="#db2777" />
+        </linearGradient>
+        <linearGradient id="tier2" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#ddd6fe" /><stop offset="1" stop-color="#8b5cf6" />
+        </linearGradient>
+        <radialGradient id="flame" cx="0.5" cy="0.7" r="0.6">
+          <stop offset="0" stop-color="#fffbeb" /><stop offset="0.45" stop-color="#fde047" /><stop offset="1" stop-color="#f97316" />
+        </radialGradient>
+        <radialGradient id="flameGlow"><stop offset="0" stop-color="#fde68a" stop-opacity="0.7" /><stop offset="1" stop-color="#fde68a" stop-opacity="0" /></radialGradient>
+        <pattern id="stripes" width="6" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+          <rect width="6" height="8" fill="#ffffff" /><rect width="6" height="3" fill="#f472b6" />
+        </pattern>
+      </defs>
+
+      <ellipse cx="100" cy="162" rx="92" ry="9" fill="#ffffff" opacity="0.16" />
+      <rect x="22" y="108" width="156" height="54" rx="12" fill="url(#tier1)" />
+      <path d="M22 120 q0-12 12-12 h132 q12 0 12 12 v6 q-7 9-13 0 q-7 11-14 0 q-7 13-14 0 q-7 9-14 0 q-7 12-14 0 q-7 9-14 0 q-7 13-14 0 q-7 9-14 0 q-7 12-14 0 q-7 9-14 0 q-6 10-13 0z" fill="#fff1f2" />
+      <rect x="48" y="68" width="104" height="44" rx="11" fill="url(#tier2)" />
+      <path d="M48 79 q0-11 11-11 h82 q11 0 11 11 v4 q-6 8-11 0 q-6 10-12 0 q-6 8-12 0 q-6 11-12 0 q-6 8-12 0 q-6 10-12 0 q-6 8-12 0 q-6 10-12 0 q-5 7-10 0z" fill="#ffffff" />
+      {sprinkles.map(([x, y, r, c]) => <rect x={x} y={y} width="7" height="2.6" rx="1.3" fill={c} transform={`rotate(${r} ${x} ${y})`} />)}
+
+      {
+        candles.map((x) => (
+          <g class="candle" data-candle tabindex="0" role="button" aria-label="Blow out candle">
+            <rect x={x - 14} y="0" width="28" height="70" fill="transparent" />
+            <rect x={x - 3.5} y="38" width="7" height="31" rx="2" fill="url(#stripes)" />
+            <line x1={x} x2={x} y1="33" y2="38" stroke="#334155" stroke-width="1.5" stroke-linecap="round" />
+            <g class="flame-g" style={`transform-origin:${x}px 34px`}>
+              <circle cx={x} cy="24" r="16" fill="url(#flameGlow)" />
+              <path class="flame" d={`M${x} 12 C ${x + 7} 21, ${x + 6} 30, ${x} 34 C ${x - 6} 30, ${x - 7} 21, ${x} 12 Z`} fill="url(#flame)" style={`transform-origin:${x}px 34px`} />
+            </g>
+            <g class="smoke" aria-hidden="true">
+              <circle cx={x} cy="28" r="3" /><circle cx={x + 2} cy="24" r="4" /><circle cx={x - 1} cy="20" r="5" />
+            </g>
+          </g>
+        ))
+      }
+    </svg>
+    <div class="mt-3 flex items-center justify-center gap-3" id="blow-ui">
+      <p class="text-sm text-white/70">Tap the candles <span aria-hidden="true">🕯️</span></p>
+      <button id="blow-all" type="button" class="btn btn-ghost px-4 py-1.5 text-sm">Blow all <span aria-hidden="true">🌬️</span></button>
+    </div>
+  </div>
+</Greeting>
+
+<style>
+  .candle {
+    cursor: pointer;
+    outline: none;
+  }
+  .candle:focus-visible .flame {
+    stroke: white;
+    stroke-width: 1;
+  }
+  .flame {
+    animation: flicker 0.9s ease-in-out infinite alternate;
+  }
+  .candle:nth-of-type(2) .flame { animation-delay: -0.3s; }
+  .candle:nth-of-type(3) .flame { animation-delay: -0.6s; }
+  @keyframes flicker {
+    0% { transform: scale(1, 1) skewX(0deg); }
+    40% { transform: scale(0.92, 1.08) skewX(3deg); }
+    100% { transform: scale(1.05, 0.95) skewX(-3deg); }
+  }
+  .flame-g {
+    transition: transform 0.35s ease-in, opacity 0.35s ease-in;
+  }
+  .out .flame-g {
+    transform: scale(0.1, 0.2);
+    opacity: 0;
+  }
+  .smoke circle {
+    fill: rgb(255 255 255 / 0.5);
+    opacity: 0;
+  }
+  .out .smoke circle {
+    animation: smoke 1.6s ease-out forwards;
+  }
+  .out .smoke circle:nth-child(2) { animation-delay: 0.15s; }
+  .out .smoke circle:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes smoke {
+    0% { opacity: 0.7; transform: translateY(0) scale(0.6); }
+    100% { opacity: 0; transform: translateY(-26px) scale(1.6); }
+  }
+  .smoke circle { transform-box: fill-box; transform-origin: center; }
+</style>
+
+<script>
+  import { startGreeting, wait } from '../../lib/stage';
+  import { celebrate } from '../../lib/bursts';
+
+  const candles = [...document.querySelectorAll<SVGGElement>('[data-candle]')];
+  let done = false;
+
+  async function blow(c: SVGGElement) {
+    if (c.classList.contains('out')) return;
+    c.classList.add('out');
+    c.setAttribute('aria-label', 'Candle blown out');
+    if (!done && candles.every((x) => x.classList.contains('out'))) {
+      done = true;
+      document.getElementById('blow-ui')!.style.visibility = 'hidden';
+      await wait(500);
+      celebrate('confetti', 3);
+      await wait(600);
+      startGreeting();
+    }
+  }
+
+  candles.forEach((c) => {
+    c.addEventListener('click', () => blow(c));
+    c.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        blow(c);
+      }
+    });
+  });
+  document.getElementById('blow-all')!.addEventListener('click', async () => {
+    for (const c of candles) {
+      blow(c);
+      await wait(180);
+    }
+  });
+</script>

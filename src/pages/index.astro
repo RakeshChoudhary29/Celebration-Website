@@ -1,14 +1,78 @@
 ---
+/**
+ * Home.
+ * - Locally (npm run dev): a review menu listing every mode + the admin link.
+ * - Deployed: a neutral landing page that lists nothing (modes stay secret).
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { modes, ADMIN_PATH } from '../data/modes';
+import { url } from '../lib/url';
+
+const dev = import.meta.env.DEV;
+const SAMPLE = '?to=Priya+Sharma&from=Rakesh&since=2022-02-14';
+const groups = [
+  { name: 'Love', items: modes.filter((m) => m.group === 'love') },
+  { name: 'For anyone', items: modes.filter((m) => m.group === 'anyone') },
+];
 ---
 
-<BaseLayout title="Celebrate 🎉">
-  <main class="grid min-h-dvh place-items-center px-4 text-center">
-    <div>
-      <h1 class="font-display text-5xl font-extrabold sm:text-7xl">
-        Let's <span class="bg-linear-to-r from-gold to-rose bg-clip-text text-transparent">celebrate</span>
-      </h1>
-      <p class="mt-4 text-lg text-white/70">Christmas, Valentine's and more — coming soon.</p>
-    </div>
-  </main>
+<BaseLayout title={dev ? 'Dev review · all pages' : 'A little corner of joy ✨'} noindex={dev}>
+  <div class="stage-bg" style="--bg1:#0b1026;--bg2:#1e1b4b;--bg3:#3b0a1a;--glow1:#c026d3;--glow2:#f59e0b" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="vignette"></div>
+  </div>
+
+  {
+    dev ? (
+      <main class="relative z-10 mx-auto max-w-5xl px-5 py-12" style="--accent1:#fde68a;--accent2:#f9a8d4">
+        <p class="text-xs font-bold tracking-[0.3em] text-amber-300 uppercase">Local only · not deployed</p>
+        <h1 class="font-display mt-2 text-4xl font-extrabold sm:text-5xl">
+          Review <span class="text-accent">every page</span>
+        </h1>
+        <p class="mt-3 max-w-2xl text-white/70">
+          Open any mode with sample names or blank. On each page a <b>DEV</b> pill (top-left) lets you jump
+          between modes, toggle names and replay. None of this exists in the deployed site.
+        </p>
+        <a href={url(ADMIN_PATH)} class="btn btn-primary mt-6">⚙ Open admin link generator</a>
+
+        {groups.map((g) => (
+          <section class="mt-10">
+            <h2 class="text-sm font-semibold tracking-[0.25em] text-white/55 uppercase">{g.name}</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {g.items.map((m) => (
+                <article
+                  class="glass rounded-3xl p-5"
+                  style={`--accent1:${m.theme.accent[0]};--accent2:${m.theme.accent[1]};--glow1:${m.theme.glow[0]}`}
+                >
+                  <div class="flex items-center gap-3">
+                    <span class="text-4xl">{m.emoji}</span>
+                    <div>
+                      <h3 class="font-display text-xl font-bold">{m.title}</h3>
+                      <code class="text-xs text-white/50">/{m.slug}/</code>
+                    </div>
+                  </div>
+                  <p class="mt-3 text-sm text-white/70">{m.blurb}</p>
+                  <div class="mt-4 flex gap-2">
+                    <a class="btn btn-primary flex-1 px-3 py-2 text-sm" href={url(m.slug) + SAMPLE}>With names</a>
+                    <a class="btn btn-ghost flex-1 px-3 py-2 text-sm" href={url(m.slug)}>Blank</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </main>
+    ) : (
+      <main class="relative z-10 grid min-h-dvh place-items-center px-6 text-center" style="--accent1:#fde68a;--accent2:#f9a8d4">
+        <div>
+          <div class="centerpiece text-6xl" style="--glow1:#f9a8d4">✨</div>
+          <h1 class="font-display mt-4 text-5xl font-extrabold sm:text-7xl">
+            A little corner of <span class="text-accent">joy</span>
+          </h1>
+          <p class="mt-4 text-lg text-white/65">If someone sent you a link, open it to see your surprise.</p>
+        </div>
+      </main>
+    )
+  }
 </BaseLayout>

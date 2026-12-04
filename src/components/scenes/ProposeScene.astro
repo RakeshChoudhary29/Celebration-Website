@@ -1,0 +1,132 @@
+---
+/**
+ * Lucky charm → "one more thing…" → I love you → Will you be mine? [Yes] [Yes 😄]
+ * Timing: the "one more thing" button appears ~9s after load (and never before the
+ * thank-you message has finished typing + a short pause).
+ */
+import Greeting from '../Greeting.astro';
+import type { Mode } from '../../data/modes';
+
+interface Props {
+  mode: Mode;
+}
+const { mode } = Astro.props;
+---
+
+<div slot="bg" id="love-bg" class="love-bg" aria-hidden="true"></div>
+
+<div class="grid w-full place-items-center">
+  <Greeting mode={mode} id="scene-thanks" class="[grid-area:1/1]">
+    <div slot="top" class="orbit-wrap mb-6 size-28 sm:size-32">
+      <div class="orbit"></div>
+      <div class="orbit reverse"></div>
+      <span class="centerpiece text-6xl sm:text-7xl">🍀</span>
+    </div>
+    <div slot="actions" class="mt-8 min-h-14">
+      <button id="more" type="button" class="later btn btn-ghost pulse-ring invisible" aria-hidden="true" tabindex="-1">
+        There’s one more thing <span aria-hidden="true">💌</span>
+      </button>
+    </div>
+  </Greeting>
+
+  <section id="scene-love" hidden class="w-full max-w-xl px-2 text-center [grid-area:1/1]" aria-live="polite">
+    <div class="love-heart mx-auto mb-4 text-[7.5rem] leading-none sm:text-[9rem]" aria-hidden="true">❤️</div>
+    <h2 class="love-line font-display text-[clamp(2.8rem,12vw,5.5rem)] leading-[1.02] font-extrabold tracking-tight text-balance">
+      I love you<span data-to-wrap hidden>, <span class="text-accent" data-slot="to"></span></span>
+    </h2>
+    <p id="ask-line" class="love-line mt-5 font-display text-2xl text-white/90 italic sm:text-3xl" style="--d:1600ms">Will you be mine?</p>
+    <div class="love-line mt-9 flex flex-wrap items-center justify-center gap-3" style="--d:2600ms" id="answers">
+      <button type="button" class="btn btn-primary px-8 text-lg" data-yes>Yes <span aria-hidden="true">💍</span></button>
+      <button type="button" class="btn btn-primary px-8 text-lg" data-yes>Yes <span aria-hidden="true">😄</span></button>
+    </div>
+    <div id="after-yes" hidden class="mt-6">
+      <p class="pop-in font-display text-2xl leading-snug text-balance text-white sm:text-3xl">
+        You just made me the happiest person alive <span aria-hidden="true">🥹</span>
+      </p>
+      <p data-from-wrap hidden class="pop-in mt-6" style="animation-delay:600ms">
+        <span class="block text-xs font-medium tracking-[0.25em] text-white/55 uppercase">{mode.signoff}</span>
+        <span class="font-script text-accent text-4xl" data-slot="from"></span>
+      </p>
+    </div>
+  </section>
+</div>
+
+<style>
+  .love-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 2.2s ease;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgb(244 63 94 / 0.45), transparent 60%),
+      linear-gradient(160deg, #2a0614, #4a044e 55%, #1a0b2e);
+  }
+  .love-bg.on {
+    opacity: 1;
+  }
+  #scene-love:not([hidden]) .love-heart {
+    animation:
+      heart-in 1.2s var(--ease-spring) both,
+      heartbeat 1.4s ease-in-out 1.2s infinite;
+    filter: drop-shadow(0 0 40px rgb(244 63 94 / 0.8));
+  }
+  #scene-love:not([hidden]) .love-line {
+    opacity: 0;
+    animation: rise 1s var(--ease-out-soft) calc(700ms + var(--d, 0ms)) forwards;
+  }
+  @keyframes heart-in {
+    from {
+      opacity: 0;
+      transform: scale(0.2) rotate(-12deg);
+    }
+  }
+</style>
+
+<script>
+  import { startGreeting, getField, tap, wait } from '../../lib/stage';
+  import { celebrate } from '../../lib/bursts';
+
+  const REVEAL_AFTER_MS = 9000;
+  const loadedAt = performance.now();
+  const more = document.getElementById('more') as HTMLButtonElement;
+
+  document.addEventListener('greeting:done', async () => {
+    const left = Math.max(2500, REVEAL_AFTER_MS - (performance.now() - loadedAt));
+    await wait(left);
+    more.classList.remove('invisible');
+    more.removeAttribute('aria-hidden');
+    more.tabIndex = 0;
+    more.classList.add('is-in');
+  });
+
+  more.addEventListener('click', async () => {
+    more.disabled = true;
+    tap.enabled = false;
+    const thanks = document.getElementById('scene-thanks')!;
+    thanks.classList.add('fade-out');
+    document.getElementById('love-bg')!.classList.add('on');
+    getField().setKinds(['hearts', 'sparkles'], { sparkle: ['#fda4af', '#ffffff', '#fecdd3'] });
+    await wait(750);
+    thanks.hidden = true;
+    const love = document.getElementById('scene-love')!;
+    love.hidden = false;
+    love.closest('[style]')?.setAttribute(
+      'style',
+      (love.closest('[style]')!.getAttribute('style') ?? '') + ';--accent1:#fecdd3;--accent2:#fb7185;--glow1:#f43f5e;--glow2:#c026d3',
+    );
+    await wait(3400);
+    tap.kind = 'hearts';
+    tap.enabled = true;
+  });
+
+  document.querySelectorAll('[data-yes]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.getElementById('answers')!.hidden = true;
+      document.getElementById('ask-line')!.hidden = true;
+      document.getElementById('after-yes')!.hidden = false;
+      celebrate('hearts', 4);
+    }),
+  );
+
+  setTimeout(() => startGreeting(document.getElementById('scene-thanks')!), 1150);
+</script>

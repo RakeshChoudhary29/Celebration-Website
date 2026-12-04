@@ -1,0 +1,54 @@
+---
+/**
+ * Glass card with headline, typed message and signature. Personalized on the client:
+ * see lib/stage.ts (startGreeting) and lib/personalize.ts (applyParams).
+ *
+ * Slots: `top` (centerpiece above the headline), default (between message and
+ * signature, e.g. a counter), `actions` (buttons after the signature).
+ */
+import type { Mode } from '../data/modes';
+
+interface Props {
+  mode: Mode;
+  /** Override the headline template (still supports {to}). */
+  headline?: string;
+  class?: string;
+  id?: string;
+}
+
+const { mode, headline = mode.headline, class: cls = '', id } = Astro.props;
+const [before, after = ''] = headline.split('{to}');
+---
+
+<section
+  id={id}
+  data-greeting
+  class:list={['glass relative w-full max-w-xl rounded-[2rem] px-6 py-9 text-center sm:px-12 sm:py-12', cls]}
+>
+  <div class="reveal" style="--d:100ms">
+    <slot name="top" />
+  </div>
+
+  <h1
+    class="reveal font-display text-[clamp(2.1rem,8.5vw,3.9rem)] leading-[1.06] font-extrabold tracking-tight text-balance"
+    style="--d:350ms"
+    data-headline
+  >
+    {before}<span data-to-wrap hidden>, <span class="text-accent" data-slot="to"></span></span>{after}
+  </h1>
+
+  <p
+    data-slot="msg"
+    class="later mx-auto mt-6 max-w-md text-[1.06rem] leading-relaxed text-pretty text-white/85 sm:text-lg"
+  >
+  </p>
+
+  <slot />
+
+  <p data-after data-from-wrap hidden class="mt-8">
+    <span class="block text-xs font-medium tracking-[0.25em] text-white/55 uppercase">{mode.signoff}</span>
+    <span class="font-script text-accent mt-1 inline-block text-4xl" data-slot="from"></span>
+  </p>
+
+  <slot name="actions" />
+</section>

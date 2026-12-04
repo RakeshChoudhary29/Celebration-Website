@@ -1,0 +1,81 @@
+---
+/**
+ * Local-only review menu. Rendered only when `import.meta.env.DEV` (npm run dev), so it
+ * never ships to GitHub Pages. Lets you jump between all modes and toggle sample names.
+ */
+import { modes, ADMIN_PATH } from '../data/modes';
+import { url } from '../lib/url';
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+const i = modes.findIndex((m) => m.slug === current);
+const prev = modes[(i - 1 + modes.length) % modes.length];
+const next = modes[(i + 1) % modes.length];
+---
+
+<nav
+  data-no-burst
+  id="dev-nav"
+  class="fixed top-3 left-3 z-50 font-sans text-sm text-white"
+  aria-label="Dev review menu"
+>
+  <details class="group">
+    <summary
+      class="flex cursor-pointer list-none items-center gap-2 rounded-full bg-black/60 px-3 py-2 ring-1 ring-white/20 backdrop-blur select-none"
+    >
+      <span class="rounded bg-amber-400 px-1.5 text-[10px] font-bold text-black">DEV</span>
+      <span>{modes[i]?.emoji} {modes[i]?.title}</span>
+      <span class="text-white/60 group-open:rotate-180">▾</span>
+    </summary>
+    <div
+      class="absolute top-12 left-0 w-72 rounded-2xl bg-zinc-950/90 p-3 shadow-2xl ring-1 ring-white/15 backdrop-blur"
+    >
+      <div class="mb-2 flex gap-2">
+        <a data-dev-link class="flex-1 rounded-lg bg-white/10 px-2 py-1.5 text-center hover:bg-white/20" href={url(prev.slug)}>← Prev</a>
+        <a data-dev-link class="flex-1 rounded-lg bg-white/10 px-2 py-1.5 text-center hover:bg-white/20" href={url(next.slug)}>Next →</a>
+      </div>
+      <ul class="max-h-[50vh] space-y-0.5 overflow-auto">
+        {
+          modes.map((m) => (
+            <li>
+              <a
+                data-dev-link
+                href={url(m.slug)}
+                class:list={['block rounded-lg px-2 py-1.5 hover:bg-white/10', m.slug === current && 'bg-white/15']}
+              >
+                {m.emoji} {m.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <label class="mt-2 flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-white/10">
+        <input type="checkbox" id="dev-names" class="accent-amber-400" />
+        Sample names (Priya Sharma / Rakesh)
+      </label>
+      <div class="mt-1 flex gap-2 border-t border-white/10 pt-2">
+        <a href={url('')} class="flex-1 rounded-lg px-2 py-1.5 text-center hover:bg-white/10">☰ All</a>
+        <button type="button" id="dev-replay" class="flex-1 rounded-lg px-2 py-1.5 hover:bg-white/10">↻ Replay</button>
+        <a href={url(ADMIN_PATH)} class="flex-1 rounded-lg px-2 py-1.5 text-center hover:bg-white/10">⚙ Admin</a>
+      </div>
+    </div>
+  </details>
+</nav>
+
+<script>
+  const SAMPLE = '?to=Priya+Sharma&from=Rakesh&since=2022-02-14';
+  const box = document.getElementById('dev-names') as HTMLInputElement;
+  // Keep whatever the current page uses (names or blank) when jumping between modes.
+  box.checked = location.search.length > 1;
+  document.querySelectorAll<HTMLAnchorElement>('[data-dev-link]').forEach((a) => {
+    const u = new URL(a.href);
+    u.search = box.checked ? location.search : '';
+    a.href = u.toString();
+  });
+  box.addEventListener('change', () => {
+    location.href = location.pathname + (box.checked ? SAMPLE : '');
+  });
+  document.getElementById('dev-replay')!.addEventListener('click', () => location.reload());
+</script>

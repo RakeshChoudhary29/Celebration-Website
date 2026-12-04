@@ -1,7 +1,7 @@
 # Celebration Website
 
-A static website of shareable, animated celebration pages. You open a URL, such as
-`/celebrate/christmas/?to=Priya&from=Rakesh`, and get a full-screen animated greeting.
+A static website of private, shareable, animated celebration pages. You open a secret URL, such as
+`/28kfkfnv/?to=Priya+Sharma&from=Rakesh`, and get a full-screen animated greeting.
 It is hosted on **GitHub Pages** as a project site (`https://<user>.github.io/Celebration-Website/`).
 
 ## Tech stack
@@ -29,135 +29,108 @@ npm run preview    # serve ./dist locally (use this to check the base path)
 
 - The site is served under a **base path** (`/Celebration-Website/`). Set it in `astro.config.mjs`;
   CI overrides it with `SITE_URL` / `BASE_PATH`, using the repository name.
-- **Never hard-code root-relative links** like `href="/valentine/"`. Always prefix them with
+- **Never hard-code root-relative links** like `href="/7gft6t9t/"`. Always prefix them with
   `import.meta.env.BASE_URL`, or use the `url()` helper in `src/lib/url.ts` once it exists.
   The same applies to assets in `public/`.
-- `trailingSlash: 'always'`: every link must end in `/` (for example `/celebrate/christmas/`).
+- `trailingSlash: 'always'`: every link must end in `/` (for example `/7gft6t9t/`).
 - No server code, API routes or SSR. Everything must work as plain static files.
 - One-time repo setup: **Settings → Pages → Source: GitHub Actions**. Pushing to `main` deploys.
 
-## Routes
+## Privacy model
 
-```
-/                                   Home hub: cards linking to every celebration
-/admin/                             Admin link generator (unlisted): pick an occasion, enter To/From/message, copy or share the link
+- Every mode lives at a **random 8-char slug at the site root** (`/7gft6t9t/`), so paths are clean but
+  not guessable. No public page lists them. The deployed home page is a neutral landing page.
+- Names stay readable in the query string (`?to=Priya+Sharma`); `URLSearchParams` encodes spaces as `+`.
+- All celebration pages and the admin page are `noindex, nofollow`. OG tags are generic
+  ("A little surprise for you ✨") so link previews never spoil the surprise.
+- **Never import `src/data/modes.ts` from a client `<script>`**: that would ship every slug to every
+  recipient. Pages embed only their own mode's data (`#mode-data` JSON). After a build, grep `dist/`
+  for each slug: it may appear only in its own folder and in the admin page.
+- The slugs are visible in this public repo; that is accepted. Hidden, not secure.
 
-/celebrate/                         Festival index
-/celebrate/christmas/               Merry Christmas: falling snow, twinkling lights, gift-box reveal
-/celebrate/new-year/                Happy New Year: countdown + fireworks (canvas-confetti)
-/celebrate/diwali/                  Happy Diwali: diyas glow, sparkles, rangoli spin
-/celebrate/birthday/                Happy Birthday: cake + candles you can blow out (click), confetti
-/celebrate/holi/                    Happy Holi: colour splashes on tap
+## Routes (modes)
 
-/valentine/                         Valentine hub: the Valentine week timeline (Feb 7–14)
-/valentine/rose-day/                Feb 7: petals drifting down
-/valentine/propose-day/             Feb 8: ring box opens
-/valentine/chocolate-day/           Feb 9
-/valentine/teddy-day/               Feb 10
-/valentine/promise-day/             Feb 11
-/valentine/hug-day/                 Feb 12
-/valentine/kiss-day/                Feb 13
-/valentine/valentines-day/          Feb 14: floating hearts, typewriter love note, heart burst
-/valentine/be-my-valentine/         Interactive "Will you be my Valentine?" (the "No" button runs away; "Yes" fires a heart explosion)
-```
+Source of truth: `src/data/modes.ts`.
 
-Start with the MVP routes: `/`, `/admin/`, `/celebrate/christmas/`, `/celebrate/new-year/`,
-`/valentine/`, `/valentine/valentines-day/`, `/valentine/be-my-valentine/`. Add the rest later, because each one is data plus at most one new effect.
+| Slug | Mode | Scene |
+|------|------|-------|
+| `/7gft6t9t/` | Lucky charm: "Thank you for being my lucky charm" | `SimpleScene` (sparkles, clover bursts) |
+| `/28kfkfnv/` | Lucky charm → I love you | `ProposeScene`: "There's one more thing 💌" appears ~9 s after load (never before the message finishes + 2.5 s); tap → hearts, "I love you", "Will you be mine?" [Yes 💍] [Yes 😄] |
+| `/cwjyghvr/` | Be my Valentine? | `ValentineScene`: No button dodges + shrinks, Yes grows; Yes → heart explosion + typed note |
+| `/yutb6zyn/` | Happy Birthday | `BirthdayScene`: SVG cake, tap candles / "Blow all", then confetti + message |
+| `/6bne2mr4/` | I'm sorry | `SorryScene`: "Forgive me?" No gets sadder and finally turns into Yes |
+| `/8ebnmtfv/` | I miss you | `SimpleScene`: night sky, moon, shooting stars (tap launches one) |
+| `/uswvxga9/` | Happy Anniversary | `SimpleScene`: hearts + live "together for" counter (`since` param) |
+| `/3wqutvm8/` | Thanks, friend | `SimpleScene`: rising balloons |
+| `/4m9vwg7t/` | Good luck | `SimpleScene`: gold sparkles |
+| `/admin-kw5bzmu2/` | Link studio (admin) | `src/pages/admin-kw5bzmu2/index.astro` |
+
+To add a mode: add an entry to `modes.ts` with a new random slug (alphabet `abcdefghjkmnpqrstuvwxyz23456789`,
+8 chars). Use `SimpleScene` unless it needs bespoke interaction; then add `components/scenes/<Name>Scene.astro`
+and route it in `src/pages/[slug].astro`.
+
+## Local review (dev only)
+
+- `npm run dev` → the home page becomes a **review menu** listing every mode ("With names" / "Blank") plus
+  the admin link.
+- Every mode page shows a **DEV pill (top-left)**: prev/next, all modes, sample-names toggle, replay, admin.
+- Both are gated by `import.meta.env.DEV`, so they never reach the production build. Astro's own dev
+  toolbar is disabled in `astro.config.mjs` because it covered the pill.
 
 ## Personalization (URL params)
 
-Every celebration page reads optional query params on the client:
-
-| Param  | Example         | Effect |
-|--------|-----------------|--------|
-| `to`   | `?to=Priya`     | "Merry Christmas, **Priya**!" |
-| `from` | `&from=Rakesh`  | Signature line: "With love, Rakesh" |
-| `msg`  | `&msg=...`      | Replaces the default message (URL-encoded) |
+| Param   | Example             | Effect |
+|---------|---------------------|--------|
+| `to`    | `?to=Priya+Sharma`  | "…lucky charm, **Priya Sharma**" (wrapped in `[data-to-wrap]`, hidden without a name) |
+| `from`  | `&from=Rakesh`      | Signature: "<signoff>, Rakesh" (hidden without a name) |
+| `msg`   | `&msg=...`          | Replaces the default message |
+| `since` | `&since=2022-02-14` | Anniversary start date (YYYY-MM-DD) for the live counter |
 
 Rules:
-- Insert values with `textContent` **only**, never `innerHTML` (XSS safety). Trim them and cap
-  `to`/`from` at 40 chars and `msg` at 280 chars.
-- With no params, show a generic greeting such as "Merry Christmas!" so the page still works.
-- Open Graph tags are static, because a static host cannot personalize link previews. Use a nice
-  per-occasion `og:image` in `public/og/`.
-- The `/admin/` page builds these links. See the next section.
+- Insert values with `textContent` **only**, never `innerHTML`. Values are trimmed, whitespace-collapsed,
+  control chars stripped; `to`/`from` capped at 40 chars, `msg` at 280.
+- With no params the page still works ("Thank you for being my lucky charm").
+- English only.
 
-## Admin link generator (`/admin/`)
+## Admin link studio (`/admin-kw5bzmu2/`)
 
-A simple page for making personalized links to send to people.
+- Occasion select (grouped Love / For anyone), To, From (remembered in `localStorage`), "Together since"
+  date (anniversary only), optional message with counter + default-message picker.
+- Live phone-frame iframe preview of the real page.
+- Output link built from `location.origin + BASE_URL + slug`, params via `URLSearchParams`. Buttons: Copy,
+  Open, Share (`navigator.share`), WhatsApp (`wa.me`), QR code (`qrcode`, dynamically imported).
+- Last 20 links in `localStorage` (this browser), with Clear. All storage access is try/catch guarded.
+- No passcode (user's choice). Static hosting cannot protect it; it only builds links.
 
-- **Form:** occasion dropdown (grouped Celebrate / Valentine, filled from `celebrations.ts`), `To`,
-  `From`, an optional custom message with a character counter, and a "Use a default message" picker.
-- **Live preview:** a small iframe or mini card showing the greeting exactly as the recipient will see it.
-- **Output:** the full absolute URL, built from `Astro.site` + `BASE_URL` + route, with params added via
-  `URLSearchParams`. Buttons: **Copy link**, **Open**, **Share** (`navigator.share()`), **WhatsApp**
-  (`https://wa.me/?text=...`), and an optional **QR code** (`qrcode` npm package, rendered on the client).
-- **Recent links:** the last ~20 generated links are kept in `localStorage` (this browser only),
-  with a clear button. All `localStorage` access is wrapped in try/catch.
-- **Not linked** from any public page. It has `<meta name="robots" content="noindex, nofollow">` and is excluded from any sitemap.
-- **Security note:** GitHub Pages is static, so `/admin/` **cannot be truly protected**. Anyone who
-  knows the URL can open it, which is harmless because it only builds links. A client-side passcode
-  (`PUBLIC_ADMIN_PASSCODE`, checked in JS) may be added as a light deterrent, but it must never be
-  treated as real auth or used to guard anything sensitive. If real protection is ever needed, put
-  the site behind Cloudflare Access or move the admin page to a separate host.
-
-## Architecture (data-driven)
-
-New celebrations should be **data, not new pages**.
+## Architecture
 
 ```
 src/
-├── data/
-│   └── celebrations.ts          # registry: one entry per occasion (see shape below)
+├── data/modes.ts                  # registry: one entry per mode (slug, headline, messages, effects, theme)
 ├── layouts/
-│   ├── BaseLayout.astro         # <head>, fonts, global.css
-│   └── CelebrationLayout.astro  # full-screen stage: background, effect, greeting, share bar
+│   ├── BaseLayout.astro           # <head>, fonts (Fraunces, Inter, Caveat), noindex, global.css
+│   └── CelebrationLayout.astro    # stage: gradient + aurora, particle canvas, tap bursts, #mode-data, DevNav (dev)
 ├── components/
-│   ├── Greeting.astro           # headline + message + signature, personalized on the client
-│   ├── ShareBar.astro           # copy link / native share / WhatsApp
-│   ├── CelebrationCard.astro    # card used on hub pages
-│   └── effects/                 # one component per animation, used by key
-│       ├── Snowfall.astro
-│       ├── Fireworks.astro
-│       ├── FloatingHearts.astro
-│       ├── PetalFall.astro
-│       ├── Sparkles.astro
-│       └── ConfettiBurst.astro
+│   ├── Greeting.astro             # glass card: headline({to}) + typed message + signature; slots top/default/actions
+│   ├── DevNav.astro               # dev-only review pill
+│   └── scenes/                    # SimpleScene, ProposeScene, ValentineScene, BirthdayScene, SorryScene
 ├── lib/
-│   ├── personalize.ts           # read + sanitize ?to/&from/&msg, fill [data-slot] elements
-│   └── url.ts                   # url(path) → prefixes BASE_URL, ensures trailing slash
+│   ├── stage.ts                   # shared client state: params, particle field, tap bursts, startGreeting/typeInto
+│   ├── particles.ts               # canvas particles: sparkles, hearts, stars (+shooting), balloons
+│   ├── bursts.ts                  # canvas-confetti helpers: burstAt(), celebrate()
+│   ├── personalize.ts             # read + sanitize params, fill [data-slot]
+│   └── url.ts                     # url(path): BASE_URL prefix + trailing slash
 ├── pages/
-│   ├── index.astro
-│   ├── admin.astro               # link generator (unlisted, noindex)
-│   ├── celebrate/
-│   │   ├── index.astro
-│   │   └── [slug].astro         # getStaticPaths() from celebrations where group === 'celebrate'
-│   └── valentine/
-│       ├── index.astro
-│       ├── [slug].astro         # getStaticPaths() from celebrations where group === 'valentine'
-│       └── be-my-valentine.astro # bespoke interactive page
-└── styles/global.css            # Tailwind import + @theme tokens + reduced-motion rule
-public/
-├── og/                          # social preview images per occasion
-└── audio/                       # optional background music (muted by default, tap to play)
+│   ├── index.astro                # dev: review menu; prod: neutral landing
+│   ├── [slug].astro               # every mode, getStaticPaths() from modes.ts
+│   ├── admin-kw5bzmu2/index.astro # link studio
+│   └── 404.astro
+└── styles/global.css              # Tailwind + @theme, glass, aurora, reveal choreography, buttons
 ```
 
-Shape of the celebration registry:
-
-```ts
-export interface Celebration {
-  slug: string;                 // 'christmas'
-  group: 'celebrate' | 'valentine';
-  title: string;                // 'Merry Christmas'
-  emoji: string;                // '🎄'
-  date?: string;                // 'Dec 25' (used for display and ordering)
-  headline: string;             // 'Merry Christmas{to}!', where {to} becomes ", Priya" or ""
-  messages: string[];           // default messages; one is picked at random or cycled
-  effect: 'snow' | 'fireworks' | 'hearts' | 'petals' | 'sparkles' | 'confetti';
-  theme: { from: string; via?: string; to: string; accent: string }; // gradient + accent colours
-  ogImage?: string;
-}
-```
+Choreography: background → centerpiece (100 ms) → headline (350 ms) → message types out (~1.15 s) →
+`[data-after]` elements (signature, extras) reveal with a 260 ms stagger → `greeting:done` event →
+"Tap anywhere ✨" hint. Scenes that wait for interaction call `startGreeting()` themselves.
 
 ## Design guidelines
 
@@ -172,23 +145,25 @@ export interface Celebration {
 - **Performance**: only canvas-confetti (~5 KB) is shipped by default. Use `client:visible` or an inline `<script>`, and no React unless needed. Cap particle counts on low-end devices.
 - **Accessibility**: `prefers-reduced-motion` turns off continuous animations and leaves a static
   decorative background. Keep text contrast at AA or better. Decorative layers get `aria-hidden="true"`.
-- **Audio**: never autoplay. Show an optional 🔈 toggle.
+- **Audio**: none for now. If added later: never autoplay, show an optional 🔈 toggle.
+- **Visual mood**: dreamy dark + glow (deep gradients, glass cards, glowing particles) on every page.
+- Use `backdrop-filter` **without** the `-webkit-` duplicate: the minifier otherwise drops the standard
+  property and Chrome shows no blur.
 
 ## Conventions
 
 - Components are `.astro` files. Client logic goes in `<script>` tags inside components (Astro bundles them).
 - Use Tailwind utilities in markup. Put custom keyframes in the component `<style>` or in `global.css`.
-- To add a new occasion: add an entry to `src/data/celebrations.ts`. Create a new effect component only if the existing ones do not fit.
+- To add a new mode: add an entry to `src/data/modes.ts` (see Routes).
 - Before saying work is done, run `npm run build` and check it with `npm run preview` so the base path is verified.
 
 ## Roadmap
 
 1. **Phase 0: setup (done)**: Astro + Tailwind v4 scaffold, base layout, Pages deploy workflow.
-2. **Phase 1: core**: `url.ts`, `personalize.ts`, `celebrations.ts`, `CelebrationLayout`, `Greeting`, `ShareBar`.
-3. **Phase 2: MVP celebrations**: Christmas (snow), New Year (fireworks), Valentine's Day (hearts), Be My Valentine (interactive).
-4. **Phase 3: hubs + creator**: home hub, `/celebrate/`, `/valentine/` week timeline, `/admin/` link generator.
-5. **Phase 4: polish**: OG images, a 404 page (`src/pages/404.astro`, which GitHub Pages serves automatically), favicon, optional music, Lighthouse score above 95.
-6. **Phase 5: more occasions**: Diwali, Birthday, Holi, Valentine week days, Eid, Thanksgiving, and so on.
+2. **Phase 1: core + 9 modes + admin + dev review menu (done)**.
+3. **Phase 2: polish**: per-mode OG images in `public/og/` (generic, no spoilers), favicon, Lighthouse > 95,
+   optional Lottie hero assets (follow the `animation-curator` skill: source, render, look before shipping).
+4. **Phase 3: more modes**: festivals (Diwali, Christmas, New Year, Holi, Eid), Valentine week days, etc.
 
 ## Git workflow
 

@@ -1,0 +1,32 @@
+---
+/** Every celebration mode, served at its random slug: /7gft6t9t/ etc. */
+import CelebrationLayout from '../layouts/CelebrationLayout.astro';
+import SimpleScene from '../components/scenes/SimpleScene.astro';
+import ProposeScene from '../components/scenes/ProposeScene.astro';
+import ValentineScene from '../components/scenes/ValentineScene.astro';
+import BirthdayScene from '../components/scenes/BirthdayScene.astro';
+import SorryScene from '../components/scenes/SorryScene.astro';
+import { modes, type Mode } from '../data/modes';
+
+export function getStaticPaths() {
+  return modes.map((mode) => ({ params: { slug: mode.slug }, props: { mode } }));
+}
+
+const { mode } = Astro.props as { mode: Mode };
+---
+
+<CelebrationLayout mode={mode}>
+  {
+    mode.id === 'lucky-propose' ? (
+      <ProposeScene mode={mode} />
+    ) : mode.id === 'valentine' ? (
+      <ValentineScene mode={mode} />
+    ) : mode.id === 'birthday' ? (
+      <BirthdayScene mode={mode} />
+    ) : mode.id === 'sorry' ? (
+      <SorryScene mode={mode} />
+    ) : (
+      <SimpleScene mode={mode} />
+    )
+  }
+</CelebrationLayout>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Nothing here ✨" noindex>
+  <div class="stage-bg" style="--bg1:#0b1026;--bg2:#1e1b4b;--bg3:#0b1026;--glow1:#6366f1;--glow2:#c026d3" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="vignette"></div>
+  </div>
+  <main class="relative z-10 grid min-h-dvh place-items-center px-6 text-center" style="--accent1:#e0e7ff;--accent2:#f9a8d4">
+    <div>
+      <div class="centerpiece text-6xl" style="--glow1:#a5b4fc">🌙</div>
+      <h1 class="font-display mt-4 text-5xl font-extrabold">This page <span class="text-accent">wandered off</span></h1>
+      <p class="mt-4 text-white/65">Double-check the link you were sent. It might be missing a character.</p>
+      <a href={url('')} class="btn btn-ghost mt-8">Go home</a>
+    </div>
+  </main>
+</BaseLayout>

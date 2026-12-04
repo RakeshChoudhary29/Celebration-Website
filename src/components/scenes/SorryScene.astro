@@ -1,0 +1,92 @@
+---
+/**
+ * Sorry: a pleading face, the apology types out, then "Forgive me?".
+ * "No" gets sadder each time and eventually turns into another Yes.
+ * Yes → the face lights up, hearts + confetti and a thank-you line.
+ */
+import Greeting from '../Greeting.astro';
+import type { Mode } from '../../data/modes';
+
+interface Props {
+  mode: Mode;
+}
+const { mode } = Astro.props;
+---
+
+<Greeting mode={mode}>
+  <div slot="top" class="mb-5">
+    <span id="face" class="centerpiece inline-block text-7xl sm:text-8xl" aria-hidden="true">🥺</span>
+  </div>
+
+  <div slot="actions" class="mt-8" data-after>
+    <p id="ask-line" class="font-display text-2xl text-white italic">Forgive me?</p>
+    <div id="ask" class="mt-5 flex flex-wrap items-center justify-center gap-3">
+      <button id="yes" type="button" class="btn btn-primary px-8 text-lg">Yes, I forgive you <span aria-hidden="true">💛</span></button>
+      <button id="no" type="button" class="btn btn-ghost px-6">No</button>
+    </div>
+  </div>
+</Greeting>
+
+<style>
+  .wobble {
+    animation: wobble 0.5s ease-in-out;
+  }
+  @keyframes wobble {
+    25% { transform: rotate(-12deg) scale(1.05); }
+    75% { transform: rotate(10deg) scale(1.05); }
+  }
+</style>
+
+<script>
+  import { startGreeting, tap } from '../../lib/stage';
+  import { celebrate } from '../../lib/bursts';
+
+  tap.enabled = true;
+  const face = document.getElementById('face')!;
+  const yes = document.getElementById('yes') as HTMLButtonElement;
+  const no = document.getElementById('no') as HTMLButtonElement;
+  const steps = [
+    { face: '😢', no: 'Please? 🥺' },
+    { face: '😭', no: 'Pretty please?' },
+    { face: '🥹', no: 'I’ll buy you food 🍕' },
+    { face: '😿', no: 'Last chance…' },
+  ];
+  let n = 0;
+
+  const swapFace = (emoji: string) => {
+    face.textContent = emoji;
+    face.classList.remove('wobble');
+    void face.offsetWidth; // restart the animation
+    face.classList.add('wobble');
+  };
+
+  no.addEventListener('click', () => {
+    if (n >= steps.length) {
+      forgive();
+      return;
+    }
+    const s = steps[n++];
+    swapFace(s.face);
+    no.textContent = s.no;
+    yes.style.transform = `scale(${1 + n * 0.1})`;
+    if (n === steps.length) {
+      no.textContent = 'Okay, yes 💛';
+      no.className = 'btn btn-primary px-6';
+    }
+  });
+
+  function forgive() {
+    swapFace('🥰');
+    setTimeout(() => face.classList.replace('wobble', 'heartbeat'), 550);
+    document.getElementById('ask')!.remove();
+    const line = document.getElementById('ask-line')!;
+    line.textContent = 'Thank you! I promise to make it up to you 💛';
+    line.classList.add('pop-in');
+    tap.kind = 'hearts';
+    celebrate('hearts', 3);
+    setTimeout(() => celebrate('confetti', 1), 900);
+  }
+  yes.addEventListener('click', forgive);
+
+  setTimeout(() => startGreeting(), 1150);
+</script>

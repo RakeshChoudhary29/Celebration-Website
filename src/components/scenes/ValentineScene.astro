@@ -1,0 +1,101 @@
+---
+/**
+ * "Will you be my Valentine?" — the No button dodges (and shrinks), Yes grows.
+ * Yes → heart explosion, "Yay!" and a typed love note (custom `msg` or a default).
+ */
+import Greeting from '../Greeting.astro';
+import type { Mode } from '../../data/modes';
+
+interface Props {
+  mode: Mode;
+}
+const { mode } = Astro.props;
+---
+
+<Greeting mode={mode}>
+  <div slot="top" class="mb-5">
+    <span class="centerpiece heartbeat text-7xl sm:text-8xl" aria-hidden="true">💘</span>
+  </div>
+
+  <p id="ask-sub" class="reveal mt-4 text-white/70" style="--d:900ms">I have a very important question…</p>
+
+  <div slot="actions" id="ask" class="reveal relative mt-9 flex min-h-16 items-center justify-center gap-4" style="--d:1500ms">
+    <button id="yes" type="button" class="btn btn-primary px-9 text-lg transition-transform">
+      Yes <span aria-hidden="true">💖</span>
+    </button>
+    <button id="no" type="button" class="btn btn-ghost px-6">No</button>
+  </div>
+</Greeting>
+
+<script>
+  import { startGreeting, tap } from '../../lib/stage';
+  import { celebrate } from '../../lib/bursts';
+
+  const yes = document.getElementById('yes') as HTMLButtonElement;
+  const no = document.getElementById('no') as HTMLButtonElement;
+  const lines = [
+    'No',
+    'Are you sure?',
+    'Really sure? 🥺',
+    'Think again!',
+    'Pretty please?',
+    'I’ll get you chocolates 🍫',
+    'Okay, you can’t catch this',
+    'Just press Yes 😌',
+  ];
+  let tries = 0;
+  tap.kind = 'hearts';
+
+  function dodge() {
+    tries++;
+    no.textContent = lines[Math.min(tries, lines.length - 1)];
+    yes.style.transform = `scale(${Math.min(1 + tries * 0.12, 1.9)})`;
+    // move the No button to a random spot in the viewport, away from the pointer
+    const r = no.getBoundingClientRect();
+    const pad = 16;
+    const maxX = innerWidth - r.width - pad;
+    const maxY = innerHeight - r.height - pad;
+    const yr = yes.getBoundingClientRect();
+    let x = 0;
+    let y = 0;
+    for (let i = 0; i < 12; i++) {
+      x = pad + Math.random() * Math.max(0, maxX - pad);
+      y = pad + Math.random() * Math.max(0, maxY - pad);
+      const overlapsYes = x < yr.right + 12 && x + r.width > yr.left - 12 && y < yr.bottom + 12 && y + r.height > yr.top - 12;
+      const farEnough = Math.hypot(x - r.left, y - r.top) > 120;
+      if (!overlapsYes && farEnough) break;
+    }
+    // the glass card's backdrop-filter would trap position:fixed, so move to <body>
+    if (no.parentElement !== document.body) document.body.appendChild(no);
+    no.style.position = 'fixed';
+    no.style.left = `${x}px`;
+    no.style.top = `${y}px`;
+    no.style.zIndex = '40';
+    no.style.transition = 'left .35s var(--ease-spring), top .35s var(--ease-spring), transform .3s';
+    no.style.transform = `scale(${Math.max(1 - tries * 0.07, 0.6)})`;
+  }
+
+  // Desktop: dodge on hover. Touch: dodge on touch start, before the click lands.
+  no.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && dodge());
+  no.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    dodge();
+  });
+  no.addEventListener('click', (e) => {
+    e.preventDefault();
+    dodge(); // keyboard users get the same joke
+  });
+
+  yes.addEventListener('click', () => {
+    document.getElementById('ask')!.remove();
+    no.remove();
+    const sub = document.getElementById('ask-sub')!;
+    sub.textContent = 'See you on the 14th 😘';
+    sub.classList.add('pop-in');
+    const h = document.querySelector<HTMLElement>('[data-headline]')!;
+    h.textContent = 'Yay! 💖';
+    h.classList.add('pop-in');
+    celebrate('hearts', 5);
+    startGreeting();
+  });
+</script>

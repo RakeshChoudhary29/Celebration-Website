@@ -1,0 +1,142 @@
+---
+/**
+ * Greeting-style scene used by: lucky, good-luck, friendship, miss-you, anniversary.
+ * Centerpiece + headline + typed message + signature; anniversary adds a live counter.
+ */
+import Greeting from '../Greeting.astro';
+import type { Mode } from '../../data/modes';
+
+interface Props {
+  mode: Mode;
+}
+const { mode } = Astro.props;
+const centerpiece: Record<string, string> = {
+  lucky: '🍀',
+  'good-luck': '🌟',
+  friendship: '🫶',
+  anniversary: '💞',
+};
+const icon = centerpiece[mode.id];
+---
+
+{
+  mode.id === 'miss-you' && (
+    <div slot="bg" class="moon" aria-hidden="true" />
+  )
+}
+
+<Greeting mode={mode}>
+  {
+    icon && (
+      <div slot="top" class="orbit-wrap mb-6 size-28 sm:size-32">
+        <div class="orbit" />
+        <div class="orbit reverse" />
+        <span class:list={['centerpiece text-6xl sm:text-7xl', mode.id === 'anniversary' && 'heartbeat']}>{icon}</span>
+      </div>
+    )
+  }
+  {mode.id === 'miss-you' && <p slot="top" class="mb-4 text-xs tracking-[0.35em] text-white/50 uppercase">Same moon, same sky</p>}
+  {mode.id === 'good-luck' && <p slot="top" class="mb-3 text-xs tracking-[0.35em] text-white/55 uppercase">You’ve got this</p>}
+
+  {
+    mode.id === 'anniversary' && (
+      <div id="together" data-after hidden class="mt-8">
+        <p class="text-xs tracking-[0.25em] text-white/55 uppercase">Together for</p>
+        <div class="mt-3 grid grid-cols-3 gap-2.5 sm:gap-3">
+          {['years', 'months', 'days'].map((u) => (
+            <div class="rounded-2xl bg-white/8 px-2 py-3 ring-1 ring-white/15">
+              <div class="font-display text-accent text-4xl font-extrabold tabular-nums sm:text-5xl" data-count={u}>
+                0
+              </div>
+              <div class="mt-1 text-[11px] tracking-[0.2em] text-white/60 uppercase" data-unit={u}>
+                {u}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="mt-3 text-sm text-white/65 tabular-nums">
+          <span data-count="total">0</span> days · <span data-count="clock">00:00:00</span> and counting
+        </p>
+      </div>
+    )
+  }
+</Greeting>
+
+<style>
+  .moon {
+    position: absolute;
+    top: max(6vh, 2.5rem);
+    right: max(8vw, 1.5rem);
+    width: clamp(90px, 22vmin, 180px);
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background:
+      radial-gradient(circle at 30% 35%, rgb(0 0 0 / 0.07) 0 9%, transparent 10%),
+      radial-gradient(circle at 62% 58%, rgb(0 0 0 / 0.06) 0 13%, transparent 14%),
+      radial-gradient(circle at 48% 24%, rgb(0 0 0 / 0.05) 0 5%, transparent 6%),
+      radial-gradient(circle at 38% 38%, #fffdf2, #f3ecd2 55%, #d9cfae);
+    box-shadow:
+      0 0 40px 6px rgb(255 248 220 / 0.35),
+      0 0 140px 40px rgb(165 180 252 / 0.18);
+    animation: moon-glow 7s ease-in-out infinite;
+  }
+  @keyframes moon-glow {
+    50% {
+      box-shadow:
+        0 0 55px 10px rgb(255 248 220 / 0.45),
+        0 0 170px 55px rgb(165 180 252 / 0.24);
+    }
+  }
+</style>
+
+<script>
+  import { getParams, startGreeting, modeData } from '../../lib/stage';
+
+  const md = modeData();
+  if (md.id === 'anniversary') {
+    const since = getParams().since;
+    const start = since ? new Date(`${since}T00:00:00`) : null;
+    const box = document.getElementById('together')!;
+    if (start && start.getTime() <= Date.now()) {
+      box.hidden = false;
+      const set = (k: string, v: string) => {
+        const el = box.querySelector(`[data-count="${k}"]`);
+        if (el) el.textContent = v;
+      };
+      const unit = (k: string, n: number) => {
+        const el = box.querySelector(`[data-unit="${k}"]`);
+        if (el) el.textContent = n === 1 ? k.slice(0, -1) : k;
+      };
+      const tick = () => {
+        const now = new Date();
+        let years = now.getFullYear() - start.getFullYear();
+        let months = now.getMonth() - start.getMonth();
+        let days = now.getDate() - start.getDate();
+        if (days < 0) {
+          months -= 1;
+          days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+        const ms = now.getTime() - start.getTime();
+        const total = Math.floor(ms / 86400000);
+        const rem = Math.floor((ms % 86400000) / 1000);
+        const pad = (n: number) => String(n).padStart(2, '0');
+        set('years', String(years));
+        set('months', String(months));
+        set('days', String(days));
+        unit('years', years);
+        unit('months', months);
+        unit('days', days);
+        set('total', total.toLocaleString());
+        set('clock', `${pad(Math.floor(rem / 3600))}:${pad(Math.floor((rem % 3600) / 60))}:${pad(rem % 60)}`);
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+  }
+
+  setTimeout(() => startGreeting(), 1150);
+</script>
