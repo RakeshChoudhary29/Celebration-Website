@@ -58,8 +58,5 @@ const dev = import.meta.env.DEV;
   <script>
     import { initStage } from '../lib/stage';
     initStage();
-    document.addEventListener('greeting:done', () => {
-      setTimeout(() => document.getElementById('tap-hint')?.classList.add('is-in'), 1200);
-    });
   </script>
 </BaseLayout>

@@ -145,7 +145,11 @@ src/
 
 Choreography: background → centerpiece (100 ms) → headline (350 ms) → message types out (~1.15 s) →
 `[data-after]` elements (signature, extras) reveal with a 260 ms stagger → `greeting:done` event →
-"Tap anywhere ✨" hint. Scenes that wait for interaction call `startGreeting()` themselves.
+"Tap anywhere ✨" hint (shown only if the visitor hasn't tapped yet; hides on the first tap). A tap while the
+message is typing finishes it instantly; screen readers get the full text from an `sr-only` copy.
+Scenes that wait for interaction call `startGreeting()` themselves.
+Don't animate filtered elements (`filter: blur()` on the moving blobs was removed for phone performance); grow
+buttons with `style.scale`, not `transform`, so `.btn:active` press feedback keeps working.
 
 ## Design guidelines
 

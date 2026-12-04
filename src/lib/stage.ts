@@ -36,23 +36,39 @@ export function getField(): Field {
 /** Tap-anywhere burst kind; scenes may change it (e.g. sparkles → hearts). */
 export const tap = { kind: undefined as BurstKind | undefined, enabled: true };
 
+/** Set while a message is typing out; a tap sets `skip` to finish it at once. */
+let typing: { skip: boolean } | null = null;
+let tapped = false;
+
 export function initStage() {
   const p = getParams();
   applyParams(p);
   getField();
   const md = modeData();
   setPalette(md.confetti);
+  const hint = document.getElementById('tap-hint');
   // Welcome cannons as the headline lands, then a soft shower when the signature appears.
   setTimeout(() => sideCannons(md.burst === 'stars' ? 'sparkles' : md.burst), 900);
-  document.addEventListener('greeting:done', () => shower(md.burst === 'hearts' ? 'hearts' : 'sparkles'), { once: true });
+  document.addEventListener(
+    'greeting:done',
+    () => {
+      shower(md.burst === 'hearts' ? 'hearts' : 'sparkles');
+      // Only teach "tap anywhere" to people who have not found it already.
+      setTimeout(() => !tapped && hint?.classList.add('is-in'), 1200);
+    },
+    { once: true },
+  );
   let lastTap = 0;
   document.addEventListener('pointerdown', (e) => {
-    if (!tap.enabled) return;
     const target = e.target as HTMLElement;
     if (target.closest('button, a, input, textarea, select, label, [role="button"], [data-no-burst]')) return;
+    if (typing) typing.skip = true; // impatient readers: tap to show the whole message
+    if (!tap.enabled) return;
     const now = performance.now();
     if (now - lastTap < 220) return;
     lastTap = now;
+    tapped = true;
+    hint?.classList.remove('is-in');
     burstAt(e.clientX, e.clientY, tap.kind ?? md.burst);
     if (md.effects.includes('stars')) getField().shoot(e.clientX, e.clientY);
   });
@@ -62,33 +78,41 @@ export function initStage() {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Type text into `el`, keeping the final layout reserved by a hidden ghost copy. */
+/**
+ * Type text into `el`, keeping the final layout reserved by a hidden ghost copy.
+ * Screen readers get the whole text at once from a visually hidden copy, and the
+ * paragraph ends up as plain text. A tap anywhere finishes the typing instantly.
+ */
 export async function typeInto(el: HTMLElement, text: string, cps = 42) {
-  el.setAttribute('aria-label', text);
   if (prefersReducedMotion()) {
     el.textContent = text;
     return;
   }
+  const sr = document.createElement('span');
   const typed = document.createElement('span');
   const caret = document.createElement('span');
   const ghost = document.createElement('span');
+  sr.className = 'sr-only';
+  sr.textContent = text;
   typed.setAttribute('aria-hidden', 'true');
   caret.className = 'tw-caret';
   caret.setAttribute('aria-hidden', 'true');
   ghost.className = 'tw-ghost';
   ghost.setAttribute('aria-hidden', 'true');
   ghost.textContent = text;
-  el.replaceChildren(typed, caret, ghost);
+  el.replaceChildren(sr, typed, caret, ghost);
+  const state = (typing = { skip: false });
   const chars = Array.from(text);
-  for (let i = 0; i < chars.length; i++) {
+  for (let i = 0; i < chars.length && !state.skip; i++) {
     typed.textContent += chars[i];
     ghost.textContent = chars.slice(i + 1).join('');
-    const ch = chars[i];
-    await sleep(/[.,!?…—]/.test(ch) ? 1000 / cps + 160 : 1000 / cps);
+    await sleep(/[.,!?…—]/.test(chars[i]) ? 1000 / cps + 160 : 1000 / cps);
   }
-  await sleep(500);
+  typing = null;
+  el.textContent = text;
+  el.append(caret);
+  await sleep(state.skip ? 250 : 500);
   caret.remove();
-  ghost.remove();
 }
 
 /** Reveal elements one after another with a small stagger. */

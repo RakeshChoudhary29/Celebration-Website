@@ -32,10 +32,11 @@
   /* one colour family: bright spotlight behind the card, darker edges */
   background: radial-gradient(130% 95% at 50% 36%, var(--bg2) 0%, var(--bg1) 60%, var(--bg3) 100%);
 }
+/* No filter: blur() here. The radial gradients already fade to transparent, and a blurred
+   60vmax layer that moves forever is the most expensive thing a phone can be asked to paint. */
 .stage-bg .blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(70px);
   will-change: transform;
 }
 .stage-bg .blob-a {
@@ -147,13 +148,15 @@
 .decor span:nth-child(2) { top: -0.75em; right: 16%; rotate: 10deg; }
 .decor span:nth-child(3) { top: 30%; right: -0.75em; rotate: 12deg; }
 .decor span:nth-child(4) { bottom: 26%; left: -0.8em; rotate: -8deg; }
-/* Phones: the card spans the screen, so side emoji would sit on the text; keep the corners only. */
+.decor span:nth-child(5) { bottom: -0.8em; right: -0.3em; rotate: 14deg; }
+.decor span:nth-child(6) { bottom: -0.85em; left: 22%; rotate: -10deg; }
+/* Phones: the card spans the screen, so side emoji would sit on the text; keep the corners only,
+   and pull the bottom one into the corner so it never covers the centred "Tap anywhere" hint. */
 @media (max-width: 639px) {
   .decor span:nth-child(3),
   .decor span:nth-child(4) { display: none; }
+  .decor span:nth-child(6) { left: -0.3em; }
 }
-.decor span:nth-child(5) { bottom: -0.8em; right: -0.3em; rotate: 14deg; }
-.decor span:nth-child(6) { bottom: -0.85em; left: 22%; rotate: -10deg; }
 @keyframes decor-in {
   to { opacity: 1; scale: 1; }
 }
@@ -252,7 +255,8 @@
   border-radius: 9999px;
   padding: 0.8rem 1.6rem;
   font-weight: 600;
-  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s, background 0.25s;
+  /* scenes grow buttons with `scale`, so :active's `transform` press feedback still works */
+  transition: transform 0.25s var(--ease-spring), scale 0.3s var(--ease-spring), box-shadow 0.25s, background 0.25s;
   touch-action: manipulation;
   user-select: none;
 }
@@ -358,6 +362,10 @@
 .g-msg {
   margin-top: clamp(0.7rem, 2.4vh, 1.5rem);
   font-size: clamp(0.98rem, min(4.3vw, 2.2vh), 1.125rem);
+}
+/* Scenes that type the message only after an interaction (Valentine) keep no gap for it. */
+.g-msg:empty {
+  display: none;
 }
 .g-sign {
   margin-top: clamp(1rem, 3.4vh, 2rem);

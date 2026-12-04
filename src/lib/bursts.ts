@@ -37,6 +37,11 @@ function baseShapes(kind: BurstKind): Partial<confetti.Options> {
 
 const base = { disableForReducedMotion: true, zIndex: 30 } satisfies confetti.Options;
 
+/** Low-end phones get fewer particles (same heuristic as the ambient field in particles.ts). */
+const nav = navigator as Navigator & { deviceMemory?: number };
+const lite = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+const scaled = (count: number) => Math.round(count * (lite ? 0.55 : 1));
+
 /** Small burst at a viewport point (pixels). */
 export function burstAt(x: number, y: number, kind: BurstKind) {
   confetti({
@@ -56,9 +61,9 @@ export function celebrate(kind: BurstKind, waves = 3) {
   const opts = shapes(kind);
   for (let i = 0; i < waves; i++) {
     setTimeout(() => {
-      confetti({ ...base, ...opts, particleCount: 70, spread: 100, startVelocity: 45, origin: { x: 0.5, y: 0.55 } });
-      confetti({ ...base, ...opts, particleCount: 40, angle: 60, spread: 60, origin: { x: 0, y: 0.75 } });
-      confetti({ ...base, ...opts, particleCount: 40, angle: 120, spread: 60, origin: { x: 1, y: 0.75 } });
+      confetti({ ...base, ...opts, particleCount: scaled(70), spread: 100, startVelocity: 45, origin: { x: 0.5, y: 0.55 } });
+      confetti({ ...base, ...opts, particleCount: scaled(40), angle: 60, spread: 60, origin: { x: 0, y: 0.75 } });
+      confetti({ ...base, ...opts, particleCount: scaled(40), angle: 120, spread: 60, origin: { x: 1, y: 0.75 } });
     }, i * 380);
   }
 }
@@ -85,7 +90,7 @@ export function shower(kind: BurstKind) {
   confetti({
     ...base,
     ...shapes(kind),
-    particleCount: innerWidth < 640 ? 30 : 60,
+    particleCount: scaled(innerWidth < 640 ? 30 : 60),
     angle: 270,
     spread: 150,
     startVelocity: 12,

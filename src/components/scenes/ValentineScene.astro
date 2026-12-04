@@ -28,7 +28,7 @@ const { mode } = Astro.props;
 </Greeting>
 
 <script>
-  import { startGreeting, tap } from '../../lib/stage';
+  import { getParams, startGreeting, tap } from '../../lib/stage';
   import { celebrate } from '../../lib/bursts';
 
   const yes = document.getElementById('yes') as HTMLButtonElement;
@@ -49,7 +49,7 @@ const { mode } = Astro.props;
   function dodge() {
     tries++;
     no.textContent = lines[Math.min(tries, lines.length - 1)];
-    yes.style.transform = `scale(${Math.min(1 + tries * 0.12, 1.9)})`;
+    yes.style.scale = String(Math.min(1 + tries * 0.12, 1.9));
     // move the No button to a random spot in the viewport, away from the pointer
     const r = no.getBoundingClientRect();
     const pad = 16;
@@ -83,7 +83,8 @@ const { mode } = Astro.props;
   });
   no.addEventListener('click', (e) => {
     e.preventDefault();
-    dodge(); // keyboard users get the same joke
+    // Keyboard activation (detail 0) gets the same joke; pointer clicks already dodged on pointerdown.
+    if (e.detail === 0) dodge();
   });
 
   yes.addEventListener('click', () => {
@@ -93,7 +94,8 @@ const { mode } = Astro.props;
     sub.textContent = 'See you on the 14th 😘';
     sub.classList.add('pop-in');
     const h = document.querySelector<HTMLElement>('[data-headline]')!;
-    h.textContent = 'Yay! 💖';
+    const to = getParams().to;
+    h.textContent = to ? `Yay, ${to}! 💖` : 'Yay! 💖';
     h.classList.add('pop-in');
     celebrate('hearts', 5);
     startGreeting();

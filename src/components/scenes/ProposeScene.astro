@@ -110,9 +110,10 @@ const { mode } = Astro.props;
     thanks.hidden = true;
     const love = document.getElementById('scene-love')!;
     love.hidden = false;
-    love.closest('[style]')?.setAttribute(
-      'style',
-      (love.closest('[style]')!.getAttribute('style') ?? '') + ';--accent1:#fecdd3;--accent2:#fb7185;--glow1:#f43f5e;--glow2:#c026d3',
+    // Re-theme the stage (the layout's wrapper holds the --accent/--glow variables) from clover gold to rose.
+    const stage = love.closest<HTMLElement>('[style]')!;
+    Object.entries({ '--accent1': '#fecdd3', '--accent2': '#fb7185', '--glow1': '#f43f5e', '--glow2': '#c026d3' }).forEach(([k, v]) =>
+      stage.style.setProperty(k, v),
     );
     setPalette(['#fb7185', '#f43f5e', '#fda4af', '#ffe4e6', '#ffffff']);
     setTimeout(() => sideCannons('hearts'), 900);

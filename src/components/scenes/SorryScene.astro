@@ -41,7 +41,6 @@ const { mode } = Astro.props;
   import { startGreeting, tap } from '../../lib/stage';
   import { celebrate } from '../../lib/bursts';
 
-  tap.enabled = true;
   const face = document.getElementById('face')!;
   const yes = document.getElementById('yes') as HTMLButtonElement;
   const no = document.getElementById('no') as HTMLButtonElement;
@@ -68,7 +67,7 @@ const { mode } = Astro.props;
     const s = steps[n++];
     swapFace(s.face);
     no.textContent = s.no;
-    yes.style.transform = `scale(${1 + n * 0.1})`;
+    yes.style.scale = String(1 + n * 0.1);
     if (n === steps.length) {
       no.textContent = 'Okay, yes 💛';
       no.className = 'btn btn-primary px-6';
