@@ -19,7 +19,8 @@ export type ModeId =
   | 'anniversary'
   | 'friendship'
   | 'good-luck'
-  | 'winter';
+  | 'winter'
+  | 'santa-dance';
 
 /** Ambient particle layers drawn on the background canvas. */
 export type Effect = 'sparkles' | 'hearts' | 'stars' | 'balloons' | 'snow';
@@ -43,7 +44,7 @@ export interface Mode {
   /** Label in admin / dev menu. */
   title: string;
   emoji: string;
-  group: 'love' | 'anyone';
+  group: 'love' | 'anyone' | 'festive';
   /** One-line description for the admin page. */
   blurb: string;
   /** `{to}` becomes ", Priya" (or "" without a name). */
@@ -240,7 +241,7 @@ export const modes: Mode[] = [
     slug: 'hq7x3mzd',
     title: 'Merry Christmas',
     emoji: '🎄',
-    group: 'anyone',
+    group: 'festive',
     blurb: 'Santa’s sleigh drops gifts to open, a tree to light up and a snowman to poke.',
     headline: 'Merry Christmas{to}!',
     messages: [
@@ -250,6 +251,21 @@ export const modes: Mode[] = [
     effects: ['snow'],
     burst: 'snow',
     theme: { bg: ['#06182b', '#1d5c8c', '#030b16'], glow: ['#38bdf8', '#bae6fd'], accent: ['#f0f9ff', '#7dd3fc'], confetti: ['#ffffff', '#e0f2fe', '#bae6fd', '#7dd3fc'] },
+    decor: ['❄️', '🎄', '🔔', '🍬', '✨', '🎁'],
+  },
+  {
+    id: 'santa-dance',
+    slug: 'nk4t8wqs',
+    title: 'Dancing Santa',
+    emoji: '🎅',
+    group: 'festive',
+    blurb: 'A dancing Santa with snow. Tap him to make him dance faster. Great with your own message.',
+    headline: 'Merry Christmas{to}!',
+    messages: ['Santa is dancing because it’s Christmas! Wishing you a joyful one.'],
+    signoff: 'With love',
+    effects: ['snow'],
+    burst: 'snow',
+    theme: { bg: ['#2a0509', '#a3152a', '#190306'], glow: ['#f43f5e', '#fde68a'], accent: ['#fef3c7', '#fcd34d'], confetti: ['#ffffff', '#fde68a', '#f87171', '#4ade80'] },
     decor: ['❄️', '🎄', '🔔', '🍬', '✨', '🎁'],
   },
 ];

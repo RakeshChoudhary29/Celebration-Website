@@ -21,6 +21,7 @@ const adminData = modes.map((m) => ({
   group: m.group,
 }));
 const groups = [
+  { label: 'Christmas', items: modes.filter((m) => m.group === 'festive') },
   { label: 'Love', items: modes.filter((m) => m.group === 'love') },
   { label: 'For anyone', items: modes.filter((m) => m.group === 'anyone') },
 ];
@@ -62,7 +63,12 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
             <p id="blurb" class="mt-2 text-sm text-white/55"></p>
           </div>
 
-          <div class="grid gap-5 sm:grid-cols-2">
+          <label class="flex items-center gap-2.5 text-sm text-white/75">
+            <input id="no-names" type="checkbox" class="size-4 accent-pink-400" />
+            Message only (no To / From)
+          </label>
+
+          <div id="names-row" class="grid gap-5 sm:grid-cols-2">
             <div>
               <label for="to" class={label}>To</label>
               <input id="to" class={field} maxlength="40" placeholder="e.g. Priya Sharma" />
@@ -172,6 +178,8 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       to: $<HTMLInputElement>('to'),
       from: $<HTMLInputElement>('from'),
       since: $<HTMLInputElement>('since'),
+      noNames: $<HTMLInputElement>('no-names'),
+      namesRow: $('names-row'),
       sinceRow: $('since-row'),
       msg: $<HTMLTextAreaElement>('msg'),
       preset: $<HTMLSelectElement>('preset'),
@@ -221,8 +229,8 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       const m = current();
       const u = new URL(`${base}${m.slug}/`, origin);
       const q = new URLSearchParams();
-      const to = tidy(els.to.value);
-      const from = tidy(els.from.value);
+      const to = els.noNames.checked ? '' : tidy(els.to.value);
+      const from = els.noNames.checked ? '' : tidy(els.from.value);
       const msg = tidy(els.msg.value);
       if (to) q.set('to', to);
       if (from) q.set('from', from);
@@ -237,6 +245,7 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       const m = current();
       els.blurb.textContent = m.blurb;
       els.sinceRow.hidden = !m.needsDate;
+      els.namesRow.hidden = els.noNames.checked;
       els.count.textContent = `${els.msg.value.length} / 280`;
       const link = buildLink();
       els.out.value = link;
@@ -288,7 +297,7 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       const m = current();
       const link = buildLink();
       const list = store.get<Recent[]>(RECENT, []).filter((r) => r.url !== link);
-      list.unshift({ url: link, title: m.title, emoji: m.emoji, to: tidy(els.to.value), at: Date.now() });
+      list.unshift({ url: link, title: m.title, emoji: m.emoji, to: els.noNames.checked ? '' : tidy(els.to.value), at: Date.now() });
       store.set(RECENT, list.slice(0, 20));
       renderRecent();
     }
@@ -351,6 +360,7 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       fillPresets();
       update(true);
     });
+    els.noNames.addEventListener('change', () => update(true));
     els.preset.addEventListener('change', () => {
       if (els.preset.value) els.msg.value = els.preset.value;
       els.preset.value = '';

@@ -1,0 +1,71 @@
+---
+/**
+ * Dancing Santa: a self-hosted Lottie (public/animations/santa-dance.json) above the
+ * greeting. Tapping him (or the button) makes him dance faster and throws confetti.
+ */
+import Greeting from '../Greeting.astro';
+import type { Mode } from '../../data/modes';
+
+interface Props {
+  mode: Mode;
+}
+const { mode } = Astro.props;
+---
+
+<Greeting mode={mode}>
+  <button slot="top" id="santa" type="button" class="centerpiece santa mx-auto block cursor-pointer" aria-label="Make Santa dance faster">
+    <span id="santa-art" class="block h-full w-full" aria-hidden="true"></span>
+  </button>
+
+  <div slot="actions" data-after class="mt-5">
+    <button id="dance" type="button" class="btn btn-primary pulse-ring">🎶 Dance, Santa!</button>
+  </div>
+</Greeting>
+
+<style>
+  .santa {
+    width: clamp(9rem, 30vh, 17rem);
+    aspect-ratio: 1;
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .santa {
+      width: clamp(8rem, 56vh, 14rem);
+    }
+  }
+</style>
+
+<script>
+  import lottie from 'lottie-web/build/player/lottie_light';
+  import { startGreeting } from '../../lib/stage';
+  import { burstAt } from '../../lib/bursts';
+  import { prefersReducedMotion } from '../../lib/personalize';
+
+  const reduced = prefersReducedMotion();
+  const santa = document.getElementById('santa')!;
+  const anim = lottie.loadAnimation({
+    container: document.getElementById('santa-art')!,
+    renderer: 'svg',
+    loop: !reduced,
+    autoplay: !reduced,
+    path: `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}animations/santa-dance.json`,
+  });
+
+  let calm = 0;
+  function party() {
+    anim.setSpeed(2.4);
+    clearTimeout(calm);
+    calm = window.setTimeout(() => anim.setSpeed(1), 2500);
+    const r = santa.getBoundingClientRect();
+    burstAt(r.left + r.width / 2, r.top + r.height / 3, 'confetti');
+    if (!reduced) {
+      santa.animate(
+        [{ rotate: '0deg' }, { rotate: '-10deg', translate: '0 -16px' }, { rotate: '10deg' }, { rotate: '0deg', translate: '0 0' }],
+        { duration: 700, iterations: 2, easing: 'ease-in-out' },
+      );
+    }
+  }
+  santa.addEventListener('click', party);
+  document.getElementById('dance')!.addEventListener('click', party);
+
+  setTimeout(() => startGreeting(), 1150);
+</script>

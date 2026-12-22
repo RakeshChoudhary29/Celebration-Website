@@ -7,6 +7,7 @@ import ValentineScene from '../components/scenes/ValentineScene.astro';
 import BirthdayScene from '../components/scenes/BirthdayScene.astro';
 import SorryScene from '../components/scenes/SorryScene.astro';
 import WinterScene from '../components/scenes/WinterScene.astro';
+import SantaScene from '../components/scenes/SantaScene.astro';
 import { modes, type Mode } from '../data/modes';
 
 export function getStaticPaths() {
@@ -28,6 +29,8 @@ const { mode } = Astro.props as { mode: Mode };
       <SorryScene mode={mode} />
     ) : mode.id === 'winter' ? (
       <WinterScene mode={mode} />
+    ) : mode.id === 'santa-dance' ? (
+      <SantaScene mode={mode} />
     ) : (
       <SimpleScene mode={mode} />
     )

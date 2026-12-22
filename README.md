@@ -24,6 +24,7 @@ Built with **Astro 7 + Tailwind CSS v4**, deployed to **GitHub Pages**. No serve
 | 💞 Happy Anniversary | [/uswvxga9/](https://rakeshchoudhary29.github.io/Celebration-Website/uswvxga9/?to=Priya+Sharma&from=Rakesh&since=2022-02-14) | http://localhost:4321/Celebration-Website/uswvxga9/?to=Priya+Sharma&from=Rakesh&since=2022-02-14 |
 | 🫶 Thanks, friend | [/3wqutvm8/](https://rakeshchoudhary29.github.io/Celebration-Website/3wqutvm8/?to=Priya+Sharma&from=Rakesh) | http://localhost:4321/Celebration-Website/3wqutvm8/?to=Priya+Sharma&from=Rakesh |
 | ⭐ Good luck | [/4m9vwg7t/](https://rakeshchoudhary29.github.io/Celebration-Website/4m9vwg7t/?to=Priya+Sharma&from=Rakesh) | http://localhost:4321/Celebration-Website/4m9vwg7t/?to=Priya+Sharma&from=Rakesh |
+| 🎅 Dancing Santa | [/nk4t8wqs/](https://rakeshchoudhary29.github.io/Celebration-Website/nk4t8wqs/) | http://localhost:4321/Celebration-Website/nk4t8wqs/ |
 | 🎄 Merry Christmas | [/hq7x3mzd/](https://rakeshchoudhary29.github.io/Celebration-Website/hq7x3mzd/?to=Priya+Sharma&from=Rakesh) | http://localhost:4321/Celebration-Website/hq7x3mzd/?to=Priya+Sharma&from=Rakesh |
 
 Live links work only after `dev` is merged into `main` and deployed.

@@ -64,6 +64,7 @@ Source of truth: `src/data/modes.ts`.
 | `/3wqutvm8/` | Thanks, friend | `SimpleScene`: rising balloons |
 | `/4m9vwg7t/` | Good luck | `SimpleScene`: gold sparkles |
 | `/hq7x3mzd/` | Merry Christmas | `WinterScene`: snowy village, Santa sleigh drops 3 gifts to tap open, tree that lights up, pokeable snowman |
+| `/nk4t8wqs/` | Dancing Santa | `SantaScene`: self-hosted Lottie (`lottie-web` light), tap to dance faster |
 | `/admin-kw5bzmu2/` | Link studio (admin) | `src/pages/admin-kw5bzmu2/index.astro` |
 
 To add a mode: add an entry to `modes.ts` with a new random slug (alphabet `abcdefghjkmnpqrstuvwxyz23456789`,
@@ -110,7 +111,7 @@ Rules:
 
 ## Admin link studio (`/admin-kw5bzmu2/`)
 
-- Occasion select (grouped Love / For anyone), To, From (remembered in `localStorage`), "Together since"
+- Occasion select (grouped Christmas / Love / For anyone), "Message only" toggle, To, From (remembered in `localStorage`), "Together since"
   date (anniversary only), optional message with counter + default-message picker.
 - Live phone-frame iframe preview of the real page.
 - Output link built from `location.origin + BASE_URL + slug`, params via `URLSearchParams`. Buttons: Copy,
@@ -129,7 +130,7 @@ src/
 ├── components/
 │   ├── Greeting.astro             # glass card: headline({to}) + typed message + signature; slots top/default/actions
 │   ├── DevNav.astro               # dev-only review pill
-│   └── scenes/                    # SimpleScene, ProposeScene, ValentineScene, BirthdayScene, SorryScene, WinterScene
+│   └── scenes/                    # SimpleScene, ProposeScene, ValentineScene, BirthdayScene, SorryScene, WinterScene, SantaScene
 ├── lib/
 │   ├── stage.ts                   # shared client state: params, particle field, tap bursts, startGreeting/typeInto
 │   ├── particles.ts               # canvas particles: sparkles, hearts, stars (+shooting), balloons, snow

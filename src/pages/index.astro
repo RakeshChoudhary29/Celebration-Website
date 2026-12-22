@@ -24,6 +24,7 @@ if (dev) {
 }
 const SAMPLE = '?to=Priya+Sharma&from=Rakesh&since=2022-02-14';
 const groups = [
+  { name: 'Christmas', items: modes.filter((m) => m.group === 'festive') },
   { name: 'Love', items: modes.filter((m) => m.group === 'love') },
   { name: 'For anyone', items: modes.filter((m) => m.group === 'anyone') },
 ];
