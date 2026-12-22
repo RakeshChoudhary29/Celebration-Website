@@ -1,13 +1,13 @@
 /**
  * Lightweight ambient particle field on a single <canvas>.
  * Kinds: sparkles (twinkling glints), hearts (rising, swaying), stars (night sky +
- * shooting stars), balloons (rising with strings). Sprites are pre-rendered once,
+ * shooting stars), balloons (rising with strings), snow (falling). Sprites are pre-rendered once,
  * counts scale with screen area and device power, and the loop pauses when hidden.
  * With prefers-reduced-motion a single static frame is drawn.
  */
 import { prefersReducedMotion } from './personalize';
 
-export type Kind = 'sparkles' | 'hearts' | 'stars' | 'balloons';
+export type Kind = 'sparkles' | 'hearts' | 'stars' | 'balloons' | 'snow';
 
 interface P {
   kind: Kind;
@@ -124,6 +124,28 @@ function balloonSprite(color: string, w = 60, h = 78) {
   return c;
 }
 
+/** Six-armed snowflake with little side branches. */
+function flakeSprite(size = 48) {
+  const c = makeCanvas(size, size);
+  const g = c.getContext('2d')!;
+  const r = size / 2;
+  g.translate(r, r);
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = size / 18;
+  g.lineCap = 'round';
+  for (let i = 0; i < 6; i++) {
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(0, -r * 0.9);
+    g.moveTo(-r * 0.22, -r * 0.72);
+    g.lineTo(0, -r * 0.5);
+    g.lineTo(r * 0.22, -r * 0.72);
+    g.stroke();
+    g.rotate(Math.PI / 3);
+  }
+  return c;
+}
+
 /** Darken (negative) or lighten (positive) a #rrggbb colour. */
 function shade(hex: string, amt: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -178,7 +200,7 @@ export function createField(canvas: HTMLCanvasElement, initial: Kind[], options:
 
   function counts(kind: Kind) {
     const area = (W * H) / 1e4; // in 100x100 blocks
-    const n = { sparkles: Math.min(70, area / 1.4), hearts: Math.min(28, area / 2.6), stars: Math.min(220, area * 1.6), balloons: Math.min(12, area / 6) }[kind];
+    const n = { sparkles: Math.min(70, area / 1.4), hearts: Math.min(28, area / 2.6), stars: Math.min(220, area * 1.6), balloons: Math.min(12, area / 6), snow: Math.min(160, area / 0.8) }[kind];
     return Math.max(kind === 'balloons' ? 5 : 8, Math.round(n * power));
   }
 
@@ -218,6 +240,15 @@ export function createField(canvas: HTMLCanvasElement, initial: Kind[], options:
         p.vy = -rand(22, 40) * (0.6 + depth * 0.5);
         if (!initialPlace) p.y = H + p.size * 2;
         else p.y = rand(H * 0.1, H * 1.3);
+        break;
+      }
+      case 'snow': {
+        const flake = Math.random() < 0.18;
+        p.sprite = flake ? sprite('flake', () => flakeSprite()) : sprite('dsnow', () => dotSprite('#e0f2fe', 24));
+        p.size = flake ? rand(12, 26) * depth : rand(4, 11) * depth;
+        p.vy = rand(26, 60) * depth;
+        p.vx = rand(-6, 10);
+        if (!initialPlace) p.y = -p.size;
         break;
       }
     }
@@ -272,6 +303,12 @@ export function createField(canvas: HTMLCanvasElement, initial: Kind[], options:
           x += Math.sin(t * p.speed + p.phase) * 18 * p.depth;
           a *= 0.35 + 0.55 * p.depth;
           break;
+        case 'snow':
+          p.y += p.vy * dt;
+          p.x += p.vx * dt;
+          x += Math.sin(t * p.speed + p.phase) * 16 * p.depth;
+          a *= 0.4 + 0.6 * p.depth;
+          break;
         case 'stars':
           a *= 0.25 + 0.75 * Math.pow(Math.abs(Math.sin(t * p.speed * 0.9 + p.phase)), 2);
           break;
@@ -300,7 +337,8 @@ export function createField(canvas: HTMLCanvasElement, initial: Kind[], options:
         ctx.drawImage(p.sprite, x - p.size / 2, y - p.size / 2, p.size, p.size);
       }
       // recycle off-screen particles
-      if (live && (p.y < -p.size * 2 || p.x < -60 || p.x > W + 60)) particles[i] = Object.assign(spawn(p.kind, false), { alpha: 0 });
+      const gone = p.kind === 'snow' ? p.y > H + p.size : p.y < -p.size * 2;
+      if (live && (gone || p.x < -60 || p.x > W + 60)) particles[i] = Object.assign(spawn(p.kind, false), { alpha: 0 });
     }
     // shooting stars
     for (let i = 0; i < shooting.length; i++) {

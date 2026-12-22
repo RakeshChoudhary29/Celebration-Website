@@ -18,12 +18,13 @@ export type ModeId =
   | 'miss-you'
   | 'anniversary'
   | 'friendship'
-  | 'good-luck';
+  | 'good-luck'
+  | 'winter';
 
 /** Ambient particle layers drawn on the background canvas. */
-export type Effect = 'sparkles' | 'hearts' | 'stars' | 'balloons';
+export type Effect = 'sparkles' | 'hearts' | 'stars' | 'balloons' | 'snow';
 /** What a tap anywhere on the page throws out. */
-export type BurstKind = 'confetti' | 'hearts' | 'sparkles' | 'clover' | 'stars';
+export type BurstKind = 'confetti' | 'hearts' | 'sparkles' | 'clover' | 'stars' | 'snow';
 
 export interface Theme {
   /** Background: [edge, centre spotlight, deep corner]. Keep all three in ONE colour family. */
@@ -233,6 +234,23 @@ export const modes: Mode[] = [
     burst: 'sparkles',
     theme: { bg: ['#1a0b02', '#c2410c', '#0d0501'], glow: ['#f97316', '#facc15'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#facc15', '#fb923c', '#fde68a', '#fef3c7', '#ffffff'] },
     decor: ['🍀', '⭐', '💪', '✨', '🌟', '🎯'],
+  },
+  {
+    id: 'winter',
+    slug: 'hq7x3mzd',
+    title: 'Merry Christmas',
+    emoji: '🎄',
+    group: 'anyone',
+    blurb: 'Santa’s sleigh drops gifts to open, a tree to light up and a snowman to poke.',
+    headline: 'Merry Christmas{to}!',
+    messages: [
+      'Merry Christmas! Wishing you lots of joy, love and cake.',
+    ],
+    signoff: 'With love',
+    effects: ['snow'],
+    burst: 'snow',
+    theme: { bg: ['#06182b', '#1d5c8c', '#030b16'], glow: ['#38bdf8', '#bae6fd'], accent: ['#f0f9ff', '#7dd3fc'], confetti: ['#ffffff', '#e0f2fe', '#bae6fd', '#7dd3fc'] },
+    decor: ['❄️', '🎄', '🔔', '🍬', '✨', '🎁'],
   },
 ];
 

@@ -1,7 +1,7 @@
 /** One-shot bursts built on canvas-confetti (respects prefers-reduced-motion). */
 import confetti from 'canvas-confetti';
 
-export type BurstKind = 'confetti' | 'hearts' | 'sparkles' | 'clover' | 'stars';
+export type BurstKind = 'confetti' | 'hearts' | 'sparkles' | 'clover' | 'stars' | 'snow';
 
 let heart: confetti.Shape | undefined;
 /** Page palette (from the mode's theme); falls back to each kind's default colours. */
@@ -10,6 +10,7 @@ export function setPalette(colors: string[]) {
   palette = colors;
 }
 let clover: confetti.Shape | undefined;
+let flake: confetti.Shape | undefined;
 
 function shapes(kind: BurstKind): Partial<confetti.Options> {
   const s = baseShapes(kind);
@@ -30,6 +31,9 @@ function baseShapes(kind: BurstKind): Partial<confetti.Options> {
       return { shapes: ['star'], colors: ['#fef08a', '#fde68a', '#facc15', '#ffffff', '#86efac'], scalar: 1.2 };
     case 'stars':
       return { shapes: ['star'], colors: ['#ffffff', '#e0e7ff', '#c7d2fe', '#fef9c3'], scalar: 0.9 };
+    case 'snow':
+      flake ??= confetti.shapeFromText({ text: '❄️', scalar: 2 });
+      return { shapes: [flake, 'circle', 'circle'], colors: ['#ffffff', '#e0f2fe', '#bae6fd'], scalar: 1.4 };
     default:
       return { colors: ['#f472b6', '#facc15', '#38bdf8', '#a78bfa', '#34d399', '#fb7185', '#ffffff'] };
   }
@@ -74,7 +78,7 @@ export function sideCannons(kind: BurstKind) {
   const end = Date.now() + 650;
   const small = innerWidth < 640;
   // star/emoji shapes read much "heavier" than paper confetti, so send fewer of them
-  const heavy = kind === 'sparkles' || kind === 'clover' || kind === 'stars';
+  const heavy = kind === 'sparkles' || kind === 'clover' || kind === 'stars' || kind === 'snow';
   let n = 0;
   (function frame() {
     if (heavy && n++ % 2) return void requestAnimationFrame(frame);

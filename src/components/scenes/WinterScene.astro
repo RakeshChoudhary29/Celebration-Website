@@ -1,0 +1,375 @@
+---
+/**
+ * Christmas night: a snowy village, Santa's sleigh flying past and dropping gifts that
+ * can be tapped open, a tree that lights up and a snowman who hops when poked. All art is inline SVG.
+ */
+import Greeting from '../Greeting.astro';
+import type { Mode } from '../../data/modes';
+
+interface Props {
+  mode: Mode;
+}
+const { mode } = Astro.props;
+
+const trees = [
+  [40, 232, 1.1], [105, 244, 0.75], [165, 238, 0.9], [420, 250, 0.6], [770, 252, 0.6],
+  [1010, 236, 1], [1080, 246, 0.7], [1150, 228, 1.2],
+];
+const reindeer = [252, 338];
+const lights = [[60, 34], [48, 56], [72, 58], [38, 82], [60, 78], [84, 84], [28, 106], [50, 102], [74, 104], [94, 108]];
+---
+
+<div slot="bg" class="scenery" aria-hidden="true">
+  <div class="moon"></div>
+  <svg class="village" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
+    <path fill="#2b6a96" d="M0 200 C180 130 330 210 520 180 S880 120 1200 190 V300 H0Z" />
+    {trees.map(([x, y, s]) => (
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <rect x="-5" y="0" width="10" height="16" fill="#3b2a20" />
+        <path fill="#0f3d3a" d="M0-96 L30-52 H16 L42-20 H24 L52 8 H-52 L-24-20 H-42 L-16-52 H-30Z" />
+        <path fill="#e8f6ff" d="M0-96 L16-72 L4-76 L-6-68 L-16-72Z M-30-52 L-16-52 L-8-44 L-22-44Z M16-52 L30-52 L20-42 L8-46Z" />
+      </g>
+    ))}
+    <g transform="translate(940 190)">
+      <rect x="0" y="30" width="96" height="58" fill="#5a3825" />
+      <rect x="66" y="0" width="14" height="30" fill="#4a2e1f" />
+      <path fill="#f4fbff" d="M-12 36 L48-4 L108 36 L100 42 L48 8 L-4 42Z" />
+      <path fill="#7a4a2e" d="M-2 40 L48 7 L98 40Z" />
+      <g class="windows" fill="#ffd166">
+        <rect x="12" y="48" width="22" height="20" rx="2" />
+        <rect x="62" y="48" width="22" height="20" rx="2" />
+      </g>
+      <rect x="40" y="56" width="18" height="32" rx="2" fill="#2f1c12" />
+    </g>
+    <path fill="#cbe8fb" d="M0 262 C200 215 380 285 600 255 S1000 215 1200 258 V300 H0Z" />
+    <path fill="#f4fbff" d="M0 285 C220 248 420 302 660 278 S1040 256 1200 280 V300 H0Z" />
+  </svg>
+</div>
+
+<Greeting mode={mode}>
+  <div slot="top" class="centerpiece duo">
+  <button id="tree" type="button" class="cp block cursor-pointer" aria-label="Light up the Christmas tree">
+    <svg viewBox="0 0 120 130" class="h-full w-full overflow-visible">
+      <rect x="52" y="112" width="16" height="14" fill="#6b3d20" />
+      <path fill="#15803d" d="M60 14 L84 50 H73 L94 80 H83 L108 114 H12 L37 80 H26 L47 50 H36Z" />
+      {lights.map(([x, y], i) => <circle class="bulb" style={`--i:${i % 3}`} cx={x} cy={y} r="4" />)}
+      <path class="star" d="M60 0 L64 10 L75 11 L67 18 L70 29 L60 23 L50 29 L53 18 L45 11 L56 10Z" />
+    </svg>
+  </button>
+  <button id="snowman" type="button" class="cp block cursor-pointer" aria-label="Poke the snowman">
+    <svg viewBox="0 0 120 130" class="h-full w-full overflow-visible">
+      <g class="snowman-body">
+        <ellipse cx="60" cy="124" rx="40" ry="6" fill="#000" opacity="0.2" />
+        <path d="M32 72 L10 56 M16 61 L8 63" stroke="#8b5e3c" stroke-width="4" stroke-linecap="round" fill="none" />
+        <path class="wave" d="M88 72 L110 52 M104 58 L113 58" stroke="#8b5e3c" stroke-width="4" stroke-linecap="round" fill="none" />
+        <circle cx="60" cy="95" r="30" fill="#f4fbff" />
+        <circle cx="60" cy="54" r="22" fill="#fff" />
+        <path d="M40 68 Q60 80 80 68 L80 76 Q60 88 40 76Z M70 76 L80 98 L70 100 L64 80Z" fill="#dc2626" />
+        <circle cx="52" cy="49" r="3" fill="#111827" />
+        <circle cx="69" cy="49" r="3" fill="#111827" />
+        <path d="M60 55 L80 59 L60 62Z" fill="#fb923c" />
+        <path d="M50 66 Q60 71 70 66" stroke="#111827" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cx="60" cy="90" r="3" fill="#111827" />
+        <circle cx="60" cy="103" r="3" fill="#111827" />
+        <path d="M40 36 H80 V31 H73 V10 H47 V31 H40Z" fill="#111827" />
+        <rect x="47" y="24" width="26" height="6" fill="#dc2626" />
+      </g>
+    </svg>
+  </button>
+  </div>
+
+  <div slot="actions" data-after class="mt-5 flex flex-col items-center gap-2">
+    <button id="call-santa" type="button" class="btn btn-primary pulse-ring">🎅 Call Santa</button>
+    <p id="gift-status" class="text-xs text-white/65" aria-live="polite">Tap Santa or the button for a gift</p>
+  </div>
+</Greeting>
+
+<button id="sleigh" type="button" class="sleigh" aria-label="Santa's sleigh: tap for a gift">
+  <svg viewBox="0 0 430 140" class="block w-full overflow-visible">
+    <path d="M105 82 C180 96 240 70 390 62" stroke="#fde68a" stroke-width="2" fill="none" />
+    {reindeer.map((x, i) => (
+      <g transform={`translate(${x} ${i ? 34 : 44})`}>
+        <g class="gallop" style={`--i:${i}`}>
+          <path class="leg back" d="M8 36 L-6 58 M18 38 L10 60" />
+          <path class="leg front" d="M42 38 L54 58 M50 34 L66 52" />
+          <ellipse cx="30" cy="30" rx="28" ry="15" fill="#9a5b32" />
+          <path d="M46 26 L56 4 L68 8 L60 34Z" fill="#9a5b32" />
+          <ellipse cx="66" cy="8" rx="14" ry="9" fill="#a8663a" />
+          <path d="M60 0 L52-20 M55-11 L45-14 M64 0 L68-20 M67-12 L78-18" stroke="#e7c9a0" stroke-width="3.5" stroke-linecap="round" fill="none" />
+          <circle cx="68" cy="5" r="2" fill="#111827" />
+          <circle class={i ? 'nose' : ''} cx="80" cy="10" r="4" fill={i ? '#ff3b30' : '#3b2418'} />
+          <path d="M3 24 L-6 16 L4 32Z" fill="#f4e4d0" />
+        </g>
+      </g>
+    ))}
+    <ellipse cx="42" cy="56" rx="26" ry="30" fill="#7c4a24" />
+    <path d="M32 30 L52 30 L46 38Z" fill="#fde68a" />
+    <ellipse cx="86" cy="64" rx="22" ry="24" fill="#dc2626" />
+    <circle cx="90" cy="34" r="13" fill="#f6c7a4" />
+    <path d="M77 36 Q90 66 104 36 Q97 44 90 40 Q83 44 77 36Z" fill="#fff" />
+    <path d="M76 28 Q88 0 108 16 L103 26Z" fill="#dc2626" />
+    <rect x="75" y="24" width="30" height="7" rx="3.5" fill="#fff" />
+    <circle cx="109" cy="17" r="6" fill="#fff" />
+    <circle cx="95" cy="33" r="1.8" fill="#111827" />
+    <path class="santa-arm" d="M94 56 L116 46" stroke="#dc2626" stroke-width="10" stroke-linecap="round" />
+    <path d="M8 62 Q14 104 50 104 H112 Q140 104 138 70 Q122 90 104 66 Q60 84 8 62Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="4" />
+    <path d="M30 104 V116 M108 104 V116 M6 116 H128 Q150 116 146 98" stroke="#fbbf24" stroke-width="5" fill="none" stroke-linecap="round" />
+  </svg>
+  <span id="hoho" class="hoho">Ho ho ho!</span>
+</button>
+
+<div id="gifts"></div>
+<p id="note" class="note" role="status"></p>
+
+<style is:global>
+  .scenery .village {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(130px, 32vh, 340px);
+  }
+  .scenery .moon {
+    position: absolute;
+    top: 7vh;
+    right: 8vw;
+    width: clamp(60px, 14vmin, 130px);
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 38% 38%, #fffdf2, #e8eefc 60%, #c3d0ea);
+    box-shadow: 0 0 60px 14px rgb(224 242 254 / 0.35);
+  }
+  .windows { animation: flicker 3.2s ease-in-out infinite; }
+  @keyframes flicker { 50% { opacity: 0.72; } }
+
+  .sleigh {
+    position: fixed;
+    z-index: 20;
+    top: max(1.5vh, 2rem);
+    left: 0;
+    width: clamp(190px, 42vmin, 400px);
+    translate: -110% 0;
+    cursor: pointer;
+    filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.45));
+  }
+  .sleigh .leg { stroke: #6b3d20; stroke-width: 6; stroke-linecap: round; fill: none; transform-box: fill-box; transform-origin: 50% 0; }
+  .sleigh .leg.back { animation: kick 0.55s ease-in-out infinite alternate; }
+  .sleigh .leg.front { animation: kick 0.55s ease-in-out -0.55s infinite alternate; }
+  @keyframes kick { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
+  .sleigh .gallop { animation: gallop 1.1s ease-in-out calc(var(--i) * -0.4s) infinite; }
+  @keyframes gallop { 50% { transform: translateY(-6px); } }
+  .sleigh .nose { filter: drop-shadow(0 0 6px #ff3b30); }
+  .sleigh .santa-arm { transform-box: fill-box; transform-origin: 0 100%; animation: arm 0.7s ease-in-out infinite alternate; }
+  @keyframes arm { to { transform: rotate(-32deg); } }
+
+  .hoho, .note {
+    pointer-events: none;
+    border-radius: 9999px;
+    background: #fff;
+    color: #7f1d1d;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .hoho { position: absolute; top: 100%; left: 8%; padding: 0.25rem 0.75rem; font-size: 0.8rem; white-space: nowrap; }
+  .note {
+    position: fixed;
+    z-index: 40;
+    left: 50%;
+    bottom: max(5rem, 14vh);
+    translate: -50% 0;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    padding: 0.7rem 1.2rem;
+    text-align: center;
+    font-size: 0.95rem;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+  }
+  .hoho.is-in, .note.is-in { opacity: 1; }
+
+  .gift {
+    position: fixed;
+    z-index: 25;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    font-size: clamp(2.4rem, 8vmin, 4rem);
+    line-height: 1;
+    cursor: pointer;
+    filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.4));
+  }
+  .gift span { display: block; }
+  .gift.landed span { animation: wiggle 1.6s ease-in-out infinite; }
+  @keyframes wiggle {
+    0%, 60%, 100% { rotate: 0deg; }
+    68% { rotate: -12deg; }
+    76% { rotate: 12deg; }
+    84% { rotate: -8deg; }
+  }
+
+  .centerpiece.duo { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .centerpiece.duo { flex-direction: column; align-items: center; gap: 0.25rem; }
+    .centerpiece.duo .cp { width: 24vh; }
+    #call-santa { padding-block: 0.5rem; }
+    #call-santa, #gift-status { margin-top: -0.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sleigh { display: none; }
+  }
+  #tree .bulb { fill: #94a3b8; }
+  #tree .star { fill: #cbd5e1; }
+  #tree.lit .bulb { fill: var(--c); animation: twinkle 1.2s ease-in-out calc(var(--i) * -0.4s) infinite; }
+  #tree.lit .bulb:nth-of-type(3n) { --c: #f87171; }
+  #tree.lit .bulb:nth-of-type(3n + 1) { --c: #fde047; }
+  #tree.lit .bulb:nth-of-type(3n + 2) { --c: #60a5fa; }
+  #tree.lit .star { fill: #fde047; filter: drop-shadow(0 0 8px #fde047); }
+  @keyframes twinkle { 50% { opacity: 0.35; } }
+
+  #snowman.hop .snowman-body { animation: hop 0.7s ease; }
+  @keyframes hop {
+    30% { transform: translateY(-18px) rotate(-6deg); }
+    60% { transform: translateY(0) rotate(5deg); }
+  }
+  #snowman .wave { transform-box: fill-box; transform-origin: 0 100%; animation: wave 1.8s ease-in-out infinite alternate; }
+  @keyframes wave { to { transform: rotate(-18deg); } }
+</style>
+
+<script>
+  import { startGreeting } from '../../lib/stage';
+  import { burstAt, celebrate } from '../../lib/bursts';
+  import { prefersReducedMotion } from '../../lib/personalize';
+
+  const TOTAL = 3;
+  const SURPRISES = [
+    '😊 Wishing you lots of happiness',
+    '❤️ Sending you love and warm wishes',
+    '✨ May your days be merry and bright',
+  ];
+  const SLOTS = ['left:6%', 'right:6%', 'left:22%'];
+
+  const reduced = prefersReducedMotion();
+  const $ = (id: string) => document.getElementById(id)!;
+  const sleigh = $('sleigh');
+  const status = $('gift-status');
+  const note = $('note');
+  const santaBtn = $('call-santa') as HTMLButtonElement;
+
+  let flight: Animation | undefined;
+  let dropped = 0;
+  let opened = 0;
+  let noteTimer = 0;
+
+  function say(text: string) {
+    note.textContent = text;
+    note.classList.add('is-in');
+    clearTimeout(noteTimer);
+    noteTimer = window.setTimeout(() => note.classList.remove('is-in'), 3500);
+  }
+
+  function fly() {
+    if (reduced || flight?.playState === 'running') return;
+    flight = sleigh.animate(
+      [
+        { translate: '-110% 0' },
+        { translate: '25vw 3vh', offset: 0.35 },
+        { translate: '60vw -1vh', offset: 0.7 },
+        { translate: '110vw 2vh' },
+      ],
+      { duration: 9000, easing: 'linear' },
+    );
+    flight.onfinish = () => setTimeout(fly, 3500);
+  }
+
+  function hoho() {
+    $('hoho').classList.add('is-in');
+    setTimeout(() => $('hoho').classList.remove('is-in'), 1400);
+  }
+
+  function dropGift() {
+    if (dropped >= TOTAL) return;
+    const n = dropped++;
+    hoho();
+    const gift = document.createElement('button');
+    gift.type = 'button';
+    gift.className = 'gift';
+    gift.style.cssText = SLOTS[n];
+    gift.setAttribute('aria-label', `Open gift ${n + 1}`);
+    const icon = document.createElement('span');
+    icon.textContent = '🎁';
+    gift.append(icon);
+    $('gifts').append(gift);
+    gift.addEventListener('click', () => open(gift, n));
+
+    const from = sleigh.getBoundingClientRect();
+    const to = gift.getBoundingClientRect();
+    if (reduced) return gift.classList.add('landed');
+    // start at the sleigh (kept on screen) and sway down to the snow
+    const startX = Math.max(8, Math.min(innerWidth - 60, from.left + from.width * 0.2));
+    const dx = startX - to.left;
+    const dy = Math.max(0, from.bottom - 30) - to.top;
+    gift.animate(
+      [
+        { translate: `${dx}px ${dy}px`, rotate: '-20deg' },
+        { translate: `${dx * 0.55 + 30}px ${dy * 0.6}px`, rotate: '16deg', offset: 0.4 },
+        { translate: `${dx * 0.2 - 20}px ${dy * 0.25}px`, rotate: '-10deg', offset: 0.72 },
+        { translate: '0 0', rotate: '0deg' },
+      ],
+      { duration: 2200, easing: 'ease-in' },
+    ).onfinish = () => gift.classList.add('landed');
+    status.textContent = 'A gift is falling… tap it to open';
+  }
+
+  function open(gift: HTMLElement, n: number) {
+    const r = gift.getBoundingClientRect();
+    burstAt(r.left + r.width / 2, r.top, 'confetti');
+    gift.remove();
+    opened++;
+    say(SURPRISES[n]);
+    status.textContent = `Gifts opened ${opened}/${TOTAL}`;
+    if (opened === TOTAL) {
+      setTimeout(() => {
+        celebrate('snow');
+        say('🎄 Merry Christmas!');
+      }, 1800);
+    }
+  }
+
+  function callSanta() {
+    if (reduced) return dropGift();
+    if (flight?.playState !== 'running') fly();
+    // wait until the sleigh is on screen before he lets go
+    const t = Number(flight!.currentTime ?? 0);
+    setTimeout(dropGift, Math.max(0, 2200 - t));
+  }
+
+  sleigh.addEventListener('click', dropGift);
+  santaBtn.addEventListener('click', () => {
+    if (dropped >= TOTAL) {
+      fly();
+      hoho();
+      return;
+    }
+    santaBtn.disabled = true;
+    callSanta();
+    setTimeout(() => (santaBtn.disabled = false), 2400);
+  });
+
+  const tree = $('tree');
+  tree.addEventListener('click', () => {
+    if (!tree.classList.toggle('lit')) return;
+    const r = tree.getBoundingClientRect();
+    burstAt(r.left + r.width / 2, r.top, 'sparkles');
+    say('🎄 Merry Christmas!');
+  });
+
+  const snowman = $('snowman');
+  snowman.addEventListener('click', () => {
+    snowman.classList.remove('hop');
+    void snowman.offsetWidth; // restart the animation
+    snowman.classList.add('hop');
+    const r = snowman.getBoundingClientRect();
+    burstAt(r.left + r.width / 2, r.top + r.height / 3, 'snow');
+  });
+
+  setTimeout(fly, 1600);
+  setTimeout(() => startGreeting(), 1150);
+</script>

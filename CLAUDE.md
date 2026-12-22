@@ -63,6 +63,7 @@ Source of truth: `src/data/modes.ts`.
 | `/uswvxga9/` | Happy Anniversary | `SimpleScene`: hearts + live "together for" counter (`since` param) |
 | `/3wqutvm8/` | Thanks, friend | `SimpleScene`: rising balloons |
 | `/4m9vwg7t/` | Good luck | `SimpleScene`: gold sparkles |
+| `/hq7x3mzd/` | Merry Christmas | `WinterScene`: snowy village, Santa sleigh drops 3 gifts to tap open, tree that lights up, pokeable snowman |
 | `/admin-kw5bzmu2/` | Link studio (admin) | `src/pages/admin-kw5bzmu2/index.astro` |
 
 To add a mode: add an entry to `modes.ts` with a new random slug (alphabet `abcdefghjkmnpqrstuvwxyz23456789`,
@@ -128,10 +129,10 @@ src/
 ├── components/
 │   ├── Greeting.astro             # glass card: headline({to}) + typed message + signature; slots top/default/actions
 │   ├── DevNav.astro               # dev-only review pill
-│   └── scenes/                    # SimpleScene, ProposeScene, ValentineScene, BirthdayScene, SorryScene
+│   └── scenes/                    # SimpleScene, ProposeScene, ValentineScene, BirthdayScene, SorryScene, WinterScene
 ├── lib/
 │   ├── stage.ts                   # shared client state: params, particle field, tap bursts, startGreeting/typeInto
-│   ├── particles.ts               # canvas particles: sparkles, hearts, stars (+shooting), balloons
+│   ├── particles.ts               # canvas particles: sparkles, hearts, stars (+shooting), balloons, snow
 │   ├── bursts.ts                  # canvas-confetti helpers: burstAt(), celebrate()
 │   ├── personalize.ts             # read + sanitize params, fill [data-slot]
 │   └── url.ts                     # url(path): BASE_URL prefix + trailing slash
@@ -183,7 +184,7 @@ buttons with `style.scale`, not `transform`, so `.btn:active` press feedback kee
 ## Roadmap
 
 1. **Phase 0: setup (done)**: Astro + Tailwind v4 scaffold, base layout, Pages deploy workflow.
-2. **Phase 1: core + 9 modes + admin + dev review menu (done)**.
+2. **Phase 1: core + modes + admin + dev review menu (done)**.
 3. **Phase 2: polish**: per-mode OG images in `public/og/` (generic, no spoilers), favicon, Lighthouse > 95,
    optional Lottie hero assets (follow the `animation-curator` skill: source, render, look before shipping).
 4. **Phase 3: more modes**: festivals (Diwali, Christmas, New Year, Holi, Eid), Valentine week days, etc.

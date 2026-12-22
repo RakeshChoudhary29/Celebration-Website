@@ -24,6 +24,7 @@ Built with **Astro 7 + Tailwind CSS v4**, deployed to **GitHub Pages**. No serve
 | 💞 Happy Anniversary | [/uswvxga9/](https://rakeshchoudhary29.github.io/Celebration-Website/uswvxga9/?to=Priya+Sharma&from=Rakesh&since=2022-02-14) | http://localhost:4321/Celebration-Website/uswvxga9/?to=Priya+Sharma&from=Rakesh&since=2022-02-14 |
 | 🫶 Thanks, friend | [/3wqutvm8/](https://rakeshchoudhary29.github.io/Celebration-Website/3wqutvm8/?to=Priya+Sharma&from=Rakesh) | http://localhost:4321/Celebration-Website/3wqutvm8/?to=Priya+Sharma&from=Rakesh |
 | ⭐ Good luck | [/4m9vwg7t/](https://rakeshchoudhary29.github.io/Celebration-Website/4m9vwg7t/?to=Priya+Sharma&from=Rakesh) | http://localhost:4321/Celebration-Website/4m9vwg7t/?to=Priya+Sharma&from=Rakesh |
+| 🎄 Merry Christmas | [/hq7x3mzd/](https://rakeshchoudhary29.github.io/Celebration-Website/hq7x3mzd/?to=Priya+Sharma&from=Rakesh) | http://localhost:4321/Celebration-Website/hq7x3mzd/?to=Priya+Sharma&from=Rakesh |
 
 Live links work only after `dev` is merged into `main` and deployed.
 
@@ -96,7 +97,7 @@ npm run preview   # serve ./dist like GitHub Pages would (no dev menu), also rea
 src/
 ├── data/modes.ts                  ← START HERE: every page (slug, headline, messages, colours, effects)
 ├── pages/
-│   ├── [slug].astro               ← one route for all 9 pages, picks the scene per mode
+│   ├── [slug].astro               ← one route for every page, picks the scene per mode
 │   ├── index.astro                ← dev: review menu + phone QR · prod: neutral landing
 │   ├── admin-kw5bzmu2/index.astro ← link studio (form, live preview, copy/share/QR, recent links)
 │   └── 404.astro
@@ -114,7 +115,7 @@ src/
 │       └── SorryScene.astro       ← "Forgive me?"
 ├── lib/
 │   ├── stage.ts                   ← page brain: params, particles, bursts, typing choreography
-│   ├── particles.ts               ← canvas sparkles / hearts / stars / balloons
+│   ├── particles.ts               ← canvas sparkles / hearts / stars / balloons / snow
 │   ├── bursts.ts                  ← confetti & heart explosions (canvas-confetti)
 │   ├── personalize.ts             ← reads + cleans ?to / from / msg / since
 │   ├── url.ts                     ← adds the /Celebration-Website/ base path

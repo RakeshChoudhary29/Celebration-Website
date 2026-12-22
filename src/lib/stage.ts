@@ -52,7 +52,7 @@ export function initStage() {
   document.addEventListener(
     'greeting:done',
     () => {
-      shower(md.burst === 'hearts' ? 'hearts' : 'sparkles');
+      shower(md.burst === 'hearts' || md.burst === 'snow' ? md.burst : 'sparkles');
       // Only teach "tap anywhere" to people who have not found it already.
       setTimeout(() => !tapped && hint?.classList.add('is-in'), 1200);
     },
