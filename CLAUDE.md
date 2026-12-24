@@ -65,6 +65,7 @@ Source of truth: `src/data/modes.ts`.
 | `/4m9vwg7t/` | Good luck | `SimpleScene`: gold sparkles |
 | `/hq7x3mzd/` | Merry Christmas | `WinterScene`: snowy village, Santa sleigh drops 3 gifts to tap open, tree that lights up, pokeable snowman |
 | `/nk4t8wqs/` | Dancing Santa | `SantaScene`: self-hosted Lottie (`lottie-web` light), tap to dance faster |
+| `/3t3d8dhv/` | Christmas stockings | `StockingsScene`: fireside, one named stocking per person (1-6, `MAX_PEOPLE`), tap one to read that person's note; tappable dancing Santa (same Lottie) and cat |
 | `/admin-kw5bzmu2/` | Link studio (admin) | `src/pages/admin-kw5bzmu2/index.astro` |
 
 To add a mode: add an entry to `modes.ts` with a new random slug (alphabet `abcdefghjkmnpqrstuvwxyz23456789`,
@@ -101,6 +102,9 @@ and route it in `src/pages/[slug].astro`.
 | `to`    | `?to=Priya+Sharma`  | "…lucky charm, **Priya Sharma**" (wrapped in `[data-to-wrap]`, hidden without a name) |
 | `from`  | `&from=Rakesh`      | Signature: "<signoff>, Rakesh" (hidden without a name) |
 | `msg`   | `&msg=...`          | Replaces the default message |
+| `n1`-`n6` | `&n1=Asha&n2=Kabir` | Stockings page: one stocking per name (24 chars each); no names = three blank ones |
+| `w1`-`w6` | `&w1=...` | Stockings page: each person's note (200 chars). Defaults: `notes` in `modes.ts` |
+| `title` | `&title=...` | Stockings page: replaces the headline (60 chars) |
 | `since` | `&since=2022-02-14` | Anniversary start date (YYYY-MM-DD) for the live counter |
 
 Rules:
@@ -111,7 +115,7 @@ Rules:
 
 ## Admin link studio (`/admin-kw5bzmu2/`)
 
-- Occasion select (grouped Christmas / Love / For anyone), "Message only" toggle, To, From (remembered in `localStorage`), "Together since"
+- Occasion tiles (grouped Christmas / Love / For anyone), headline + add/remove people rows (stockings page), "Message only" toggle, To, From (remembered in `localStorage`), "Together since"
   date (anniversary only), optional message with counter + default-message picker.
 - Live phone-frame iframe preview of the real page.
 - Output link built from `location.origin + BASE_URL + slug`, params via `URLSearchParams`. Buttons: Copy,
@@ -130,7 +134,7 @@ src/
 ├── components/
 │   ├── Greeting.astro             # glass card: headline({to}) + typed message + signature; slots top/default/actions
 │   ├── DevNav.astro               # dev-only review pill
-│   └── scenes/                    # SimpleScene, ProposeScene, ValentineScene, BirthdayScene, SorryScene, WinterScene, SantaScene
+│   └── scenes/                    # SimpleScene, ProposeScene, ValentineScene, BirthdayScene, SorryScene, WinterScene, SantaScene, StockingsScene
 ├── lib/
 │   ├── stage.ts                   # shared client state: params, particle field, tap bursts, startGreeting/typeInto
 │   ├── particles.ts               # canvas particles: sparkles, hearts, stars (+shooting), balloons, snow

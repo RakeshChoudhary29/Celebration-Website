@@ -20,7 +20,8 @@ export type ModeId =
   | 'friendship'
   | 'good-luck'
   | 'winter'
-  | 'santa-dance';
+  | 'santa-dance'
+  | 'stockings';
 
 /** Ambient particle layers drawn on the background canvas. */
 export type Effect = 'sparkles' | 'hearts' | 'stars' | 'balloons' | 'snow';
@@ -58,6 +59,8 @@ export interface Mode {
   theme: Theme;
   /** Extra admin field: the anniversary start date (`since=YYYY-MM-DD`). */
   needsDate?: boolean;
+  /** Pages with one stocking per person: default notes, used in order (params w1, w2… override them). */
+  notes?: string[];
   /** Emoji that float gently around the card. */
   decor: string[];
 }
@@ -81,7 +84,7 @@ export const modes: Mode[] = [
     signoff: 'Gratefully yours',
     effects: ['sparkles'],
     burst: 'clover',
-    theme: { bg: ['#021d18', '#065f46', '#011410'], glow: ['#10b981', '#fbbf24'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#fbbf24', '#fde68a', '#34d399', '#6ee7b7', '#ffffff'] },
+    theme: { bg: ['#021d18', '#065f46', '#011410'], glow: ['#10b981', '#34d399'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#fbbf24', '#fde68a', '#34d399', '#6ee7b7', '#ffffff'] },
     decor: ['🍀', '✨', '⭐', '🍀', '✨', '🌟'],
   },
   {
@@ -99,7 +102,7 @@ export const modes: Mode[] = [
     signoff: 'Forever yours',
     effects: ['sparkles'],
     burst: 'clover',
-    theme: { bg: ['#021d18', '#065f46', '#011410'], glow: ['#10b981', '#fbbf24'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#fbbf24', '#fde68a', '#34d399', '#6ee7b7', '#ffffff'] },
+    theme: { bg: ['#021d18', '#065f46', '#011410'], glow: ['#10b981', '#34d399'], accent: ['#fef3c7', '#fbbf24'], confetti: ['#fbbf24', '#fde68a', '#34d399', '#6ee7b7', '#ffffff'] },
     decor: ['🍀', '✨', '⭐', '🍀', '✨', '🌟'],
   },
   {
@@ -194,7 +197,7 @@ export const modes: Mode[] = [
     signoff: 'Always yours',
     effects: ['hearts', 'sparkles'],
     burst: 'hearts',
-    theme: { bg: ['#2a0716', '#9d174d', '#1a040d'], glow: ['#ec4899', '#fbbf24'], accent: ['#fde68a', '#fda4af'], confetti: ['#fda4af', '#f472b6', '#fde68a', '#fbbf24', '#ffffff'] },
+    theme: { bg: ['#2a0716', '#9d174d', '#1a040d'], glow: ['#ec4899', '#fb7185'], accent: ['#fde68a', '#fda4af'], confetti: ['#fda4af', '#f472b6', '#fde68a', '#fbbf24', '#ffffff'] },
     decor: ['💞', '🥂', '🌹', '💍', '💖', '✨'],
     needsDate: true,
   },
@@ -265,8 +268,28 @@ export const modes: Mode[] = [
     signoff: 'With love',
     effects: ['snow'],
     burst: 'snow',
-    theme: { bg: ['#2a0509', '#a3152a', '#190306'], glow: ['#f43f5e', '#fde68a'], accent: ['#fef3c7', '#fcd34d'], confetti: ['#ffffff', '#fde68a', '#f87171', '#4ade80'] },
+    theme: { bg: ['#2a0509', '#a3152a', '#190306'], glow: ['#f43f5e', '#fb7185'], accent: ['#fef3c7', '#fcd34d'], confetti: ['#ffffff', '#fde68a', '#f87171', '#4ade80'] },
     decor: ['❄️', '🎄', '🔔', '🍬', '✨', '🎁'],
+  },
+  {
+    id: 'stockings',
+    slug: '3t3d8dhv',
+    title: 'Christmas stockings',
+    emoji: '🧦',
+    group: 'festive',
+    blurb: 'A stocking by the fire for each person (1 to 6), with their name on it and a note inside.',
+    headline: 'Merry Christmas',
+    messages: ['Wishing you a warm house, a full plate and a slow, happy day.'],
+    signoff: 'Warm wishes',
+    notes: [
+      'I hope today brings you something you’ve been quietly wishing for.',
+      'Thank you for all the laughs this year. Here’s to many more.',
+      'May the new year be kind to you. You’ve earned a good one.',
+    ],
+    effects: ['sparkles'],
+    burst: 'sparkles',
+    theme: { bg: ['#260a14', '#561a29', '#12040a'], glow: ['#9f2b3c', '#b8452f'], accent: ['#fff3d9', '#ffc969'], confetti: ['#ffc969', '#fff3d9', '#ff9d7a', '#ffffff'] },
+    decor: [],
   },
 ];
 

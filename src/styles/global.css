@@ -71,7 +71,7 @@
 
 /* ---------- Glass card ---------- */
 .glass {
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.03)), rgb(0 0 0 / 0.16);
   backdrop-filter: blur(18px) saturate(140%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.18),
@@ -127,6 +127,9 @@
   50% { opacity: 1; }
 }
 
+/* Stays readable over snow and bright glows */
+.tap-hint { position: relative; text-shadow: 0 1px 6px rgb(0 0 0 / 0.75); }
+
 /* Emoji floating around the card */
 .decor {
   position: absolute;
@@ -150,12 +153,9 @@
 .decor span:nth-child(4) { bottom: 26%; left: -0.8em; rotate: -8deg; }
 .decor span:nth-child(5) { bottom: -0.8em; right: -0.3em; rotate: 14deg; }
 .decor span:nth-child(6) { bottom: -0.85em; left: 22%; rotate: -10deg; }
-/* Phones: the card spans the screen, so side emoji would sit on the text; keep the corners only,
-   and pull the bottom one into the corner so it never covers the centred "Tap anywhere" hint. */
+/* Phones: the card spans the screen, so keep just two opposite corners. */
 @media (max-width: 639px) {
-  .decor span:nth-child(3),
-  .decor span:nth-child(4) { display: none; }
-  .decor span:nth-child(6) { left: -0.3em; }
+  .decor span:not(:nth-child(1), :nth-child(5)) { display: none; }
 }
 @keyframes decor-in {
   to { opacity: 1; scale: 1; }
@@ -259,6 +259,9 @@
   transition: transform 0.25s var(--ease-spring), scale 0.3s var(--ease-spring), box-shadow 0.25s, background 0.25s;
   touch-action: manipulation;
   user-select: none;
+}
+@media (hover: hover) {
+  .btn:hover { transform: translateY(-2px); }
 }
 .btn:active { transform: scale(0.96); }
 .btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
@@ -390,6 +393,12 @@
   width: clamp(9.5rem, 27vh, 16rem);
 }
 
+/* Roomy screens: let the headline lead */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .greeting { max-width: 40rem; }
+  .g-title { font-size: clamp(2.9rem, 6.5vh, 4.5rem); }
+}
+
 /* Landscape phones: two columns (art left, words right) so it fits a 375px-tall screen. */
 @media (orientation: landscape) and (max-height: 540px) {
   .greeting {
@@ -440,7 +449,10 @@
 /* Very short portrait screens (iPhone SE 1st gen, small Androids) */
 @media (orientation: portrait) and (max-height: 640px) {
   .greeting {
-    padding-block: 1.1rem;
+    padding-block: 0.85rem;
+  }
+  .tap-hint {
+    display: none;
   }
   .g-sign {
     margin-top: 0.7rem;

@@ -35,13 +35,13 @@ const icon = centerpiece[mode.id];
       </div>
     )
   }
-  {mode.id === 'miss-you' && <p slot="top" class="text-xs tracking-[0.35em] text-white/50 uppercase">Same moon, same sky</p>}
-  {mode.id === 'good-luck' && <p slot="top" class="mt-3 text-xs tracking-[0.35em] text-white/55 uppercase">You’ve got this</p>}
+  {mode.id === 'miss-you' && <p slot="top" class="text-xs tracking-[0.35em] text-white/75 uppercase">Same moon, same sky</p>}
+  {mode.id === 'good-luck' && <p slot="top" class="mt-3 text-xs tracking-[0.35em] text-white/75 uppercase">You’ve got this</p>}
 
   {
     mode.id === 'anniversary' && (
       <div id="together" data-after hidden class="g-sign">
-        <p class="text-xs tracking-[0.25em] text-white/55 uppercase">Together for</p>
+        <p class="text-xs tracking-[0.25em] text-white/75 uppercase">Together for</p>
         <div class="mx-auto mt-3 grid max-w-sm grid-cols-3 gap-2.5 sm:gap-3">
           {['years', 'months', 'days'].map((u) => (
             <div class="rounded-2xl bg-white/8 px-2 py-[clamp(0.4rem,1.4vh,0.75rem)] ring-1 ring-white/15">
@@ -54,7 +54,7 @@ const icon = centerpiece[mode.id];
             </div>
           ))}
         </div>
-        <p class="mt-3 text-sm text-white/65 tabular-nums">
+        <p class="mt-3 text-sm text-white/75 tabular-nums">
           <span data-count="total">0</span> days · <span data-count="clock">00:00:00</span> and counting
         </p>
       </div>

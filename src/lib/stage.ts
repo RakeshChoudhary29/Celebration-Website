@@ -13,6 +13,7 @@ export interface ModeData {
   effects: Kind[];
   burst: BurstKind;
   confetti: string[];
+  notes?: string[];
 }
 
 let data: ModeData | undefined;

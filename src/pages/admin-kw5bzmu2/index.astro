@@ -6,6 +6,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { modes } from '../../data/modes';
+import { MAX_PEOPLE } from '../../lib/personalize';
 import { lanOrigin } from '../../lib/devPhone';
 
 // DEV only: build links on the Wi-Fi address so the QR code / WhatsApp link open on a phone.
@@ -18,6 +19,8 @@ const adminData = modes.map((m) => ({
   blurb: m.blurb,
   messages: m.messages,
   needsDate: !!m.needsDate,
+  headline: m.headline,
+  notes: m.notes,
   group: m.group,
 }));
 const groups = [
@@ -26,7 +29,7 @@ const groups = [
   { label: 'For anyone', items: modes.filter((m) => m.group === 'anyone') },
 ];
 const field =
-  'w-full rounded-xl bg-white/[0.07] px-4 py-3 text-white placeholder:text-white/35 ring-1 ring-white/15 outline-none transition focus:bg-white/10 focus:ring-2 focus:ring-pink-300/70';
+  'w-full rounded-xl bg-white/[0.07] px-4 py-3 text-white placeholder:text-white/55 ring-1 ring-white/15 outline-none transition focus:bg-white/10 focus:ring-2 focus:ring-pink-300/70';
 const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/60 uppercase';
 ---
 
@@ -44,32 +47,37 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       <p class="mt-2 text-white/65">Make a personalized link, then send it on WhatsApp or anywhere else.</p>
     </header>
 
-    <div class="grid gap-8 lg:grid-cols-[1fr_380px]">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div class="space-y-6">
         <form id="form" class="glass space-y-5 rounded-3xl p-5 sm:p-7" autocomplete="off">
           <div>
-            <label for="mode" class={label}>Occasion</label>
-            <select id="mode" class={field + ' appearance-none'}>
-              {
-                groups.map((g) => (
-                  <optgroup label={g.label}>
+            <fieldset id="mode" class="min-w-0">
+              <legend class={label}>Occasion</legend>
+              {groups.map((g) => (
+                <div class="mt-3 first-of-type:mt-0">
+                  <p class="mb-1.5 text-sm text-white/70">{g.label}</p>
+                  <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {g.items.map((m) => (
-                      <option value={m.slug} class="bg-zinc-900">{m.emoji}  {m.title}</option>
+                      <label class="tile" style={`--t1:${m.theme.bg[1]};--t2:${m.theme.bg[0]};--t3:${m.theme.accent[1]}`}>
+                        <input type="radio" name="mode" value={m.slug} checked={m === groups[0].items[0]} class="sr-only" />
+                        <span class="text-2xl" aria-hidden="true">{m.emoji}</span>
+                        <span class="leading-tight">{m.title}</span>
+                      </label>
                     ))}
-                  </optgroup>
-                ))
-              }
-            </select>
-            <p id="blurb" class="mt-2 text-sm text-white/55"></p>
+                  </div>
+                </div>
+              ))}
+            </fieldset>
+            <p id="blurb" class="mt-2 text-sm text-white/75"></p>
           </div>
 
-          <label class="flex items-center gap-2.5 text-sm text-white/75">
+          <label id="no-names-row" class="flex items-center gap-2.5 text-sm text-white/75">
             <input id="no-names" type="checkbox" class="size-4 accent-pink-400" />
             Message only (no To / From)
           </label>
 
           <div id="names-row" class="grid gap-5 sm:grid-cols-2">
-            <div>
+            <div id="to-box">
               <label for="to" class={label}>To</label>
               <input id="to" class={field} maxlength="40" placeholder="e.g. Priya Sharma" />
             </div>
@@ -79,6 +87,24 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
             </div>
           </div>
 
+          <div id="people-row" hidden class="space-y-3">
+            <div>
+              <label for="title" class={label}>Headline <span class="tracking-normal normal-case text-white/60">(optional)</span></label>
+              <input id="title" class={field} maxlength="60" />
+            </div>
+            <p class={label}>People (<span id="people-count"></span> of {MAX_PEOPLE})</p>
+            <ul id="people" class="space-y-3"></ul>
+            <template id="person">
+              <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]">
+                <input data-name class={field} maxlength="24" placeholder="Name" />
+                <button type="button" data-remove class="grid size-12 place-items-center rounded-xl bg-white/10 text-xl hover:bg-white/20 sm:order-last">×</button>
+                <input data-note class={field + ' col-span-2 sm:col-span-1'} maxlength="200" />
+              </li>
+            </template>
+            <button type="button" id="add-person" class="btn btn-ghost">+ Add person</button>
+            <p class="text-sm text-white/70">Everyone with a name gets a stocking. Leave a note empty to use the one shown.</p>
+          </div>
+
           <div id="since-row" hidden>
             <label for="since" class={label}>Together since</label>
             <input id="since" type="date" class={field} />
@@ -86,8 +112,8 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
 
           <div>
             <div class="flex items-end justify-between gap-3">
-              <label for="msg" class={label}>Message <span class="tracking-normal normal-case text-white/40">(optional)</span></label>
-              <span id="count" class="mb-1.5 text-xs text-white/45 tabular-nums">0 / 280</span>
+              <label for="msg" class={label}>Message <span class="tracking-normal normal-case text-white/60">(optional)</span></label>
+              <span id="count" class="mb-1.5 text-xs text-white/65 tabular-nums">0 / 280</span>
             </div>
             <textarea id="msg" rows="3" maxlength="280" class={field + ' resize-y'} placeholder="Leave empty to use a lovely default message"></textarea>
             <label for="preset" class="sr-only">Use a default message</label>
@@ -117,11 +143,11 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
 
         <section class="glass rounded-3xl p-5 sm:p-7" aria-labelledby="recent-h">
           <div class="flex items-center justify-between">
-            <h2 id="recent-h" class={label.replace('mb-1.5 ', '')}>Recent links <span class="tracking-normal normal-case text-white/40">(this browser)</span></h2>
-            <button type="button" id="clear" class="text-xs text-white/50 underline-offset-2 hover:text-white hover:underline">Clear</button>
+            <h2 id="recent-h" class={label.replace('mb-1.5 ', '')}>Recent links <span class="tracking-normal normal-case text-white/60">(this browser)</span></h2>
+            <button type="button" id="clear" class="text-xs text-white/70 underline-offset-2 hover:text-white hover:underline">Clear</button>
           </div>
           <ul id="recent" class="mt-3 space-y-2"></ul>
-          <p id="recent-empty" class="mt-3 text-sm text-white/40">Links you copy or share will show up here.</p>
+          <p id="recent-empty" class="mt-3 text-sm text-white/60">Links you copy or share will show up here.</p>
         </section>
       </div>
 
@@ -141,6 +167,24 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
   <script type="application/json" id="admin-data" set:html={JSON.stringify(adminData).replace(/</g, '\\u003c')} />
 
   <style>
+    .tile {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 3.5rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--t1), var(--t2));
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+      transition: box-shadow 0.2s;
+    }
+    .tile:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+    .tile:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--t3); }
+    .tile:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+
     .phone {
       --w: 390px;
       --h: 800px;
@@ -169,18 +213,25 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
   </style>
 
   <script>
-    type AdminMode = { slug: string; title: string; emoji: string; blurb: string; messages: string[]; needsDate: boolean };
+    import { MAX_PEOPLE } from '../../lib/personalize';
+    type AdminMode = { slug: string; title: string; emoji: string; blurb: string; messages: string[]; needsDate: boolean; headline: string; notes?: string[] };
     const modes = JSON.parse(document.getElementById('admin-data')!.textContent!) as AdminMode[];
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
     const els = {
-      mode: $<HTMLSelectElement>('mode'),
+      mode: $('mode'),
       to: $<HTMLInputElement>('to'),
       from: $<HTMLInputElement>('from'),
       since: $<HTMLInputElement>('since'),
       noNames: $<HTMLInputElement>('no-names'),
       namesRow: $('names-row'),
       sinceRow: $('since-row'),
+      toBox: $('to-box'),
+      noNamesRow: $('no-names-row'),
+      peopleRow: $('people-row'),
+      title: $<HTMLInputElement>('title'),
+      people: $<HTMLUListElement>('people'),
+      addPerson: $<HTMLButtonElement>('add-person'),
       msg: $<HTMLTextAreaElement>('msg'),
       preset: $<HTMLSelectElement>('preset'),
       count: $('count'),
@@ -222,20 +273,66 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
     const devOrigin = JSON.parse(document.getElementById('admin-dev-origin')!.textContent || '""') as string;
     const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     const origin = devOrigin && isLocal ? devOrigin : location.origin;
-    const current = () => modes.find((m) => m.slug === els.mode.value) ?? modes[0];
+    const current = () => modes.find((m) => m.slug === els.mode.querySelector<HTMLInputElement>('input:checked')?.value) ?? modes[0];
     const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+    // ---- people (stockings page): one row each ----
+    const inputs = (li: Element) => ({
+      name: li.querySelector<HTMLInputElement>('[data-name]')!,
+      note: li.querySelector<HTMLInputElement>('[data-note]')!,
+    });
+    const people = () =>
+      [...els.people.children].map((li) => {
+        const f = inputs(li);
+        return { name: tidy(f.name.value), note: tidy(f.note.value) };
+      });
+    function addPerson(focus = true) {
+      const li = $<HTMLTemplateElement>('person').content.firstElementChild!.cloneNode(true) as HTMLElement;
+      li.querySelector('[data-remove]')!.addEventListener('click', () => {
+        li.remove();
+        inputs(els.people.lastElementChild!).name.focus();
+        update();
+      });
+      els.people.append(li);
+      if (focus) inputs(li).name.focus();
+    }
+    function labelPeople(notes: string[]) {
+      const rows = [...els.people.children];
+      // Default notes follow the stockings, so rows without a name do not use one up.
+      let named = 0;
+      rows.forEach((li, i) => {
+        const f = inputs(li);
+        f.name.setAttribute('aria-label', `Name ${i + 1}`);
+        f.note.setAttribute('aria-label', `Note for person ${i + 1} (optional)`);
+        f.note.placeholder = notes[named % notes.length];
+        if (tidy(f.name.value)) named++;
+        const remove = li.querySelector<HTMLButtonElement>('[data-remove]')!;
+        remove.setAttribute('aria-label', `Remove person ${i + 1}`);
+        remove.disabled = rows.length === 1;
+        remove.style.opacity = remove.disabled ? '0.35' : '';
+      });
+      $('people-count').textContent = String(rows.length);
+      els.addPerson.hidden = rows.length >= MAX_PEOPLE;
+    }
 
     function buildLink() {
       const m = current();
       const u = new URL(`${base}${m.slug}/`, origin);
       const q = new URLSearchParams();
-      const to = els.noNames.checked ? '' : tidy(els.to.value);
-      const from = els.noNames.checked ? '' : tidy(els.from.value);
+      const to = m.notes || els.noNames.checked ? '' : tidy(els.to.value);
+      const from = !m.notes && els.noNames.checked ? '' : tidy(els.from.value);
       const msg = tidy(els.msg.value);
       if (to) q.set('to', to);
       if (from) q.set('from', from);
       if (msg) q.set('msg', msg);
       if (m.needsDate && els.since.value) q.set('since', els.since.value);
+      if (m.notes) {
+        if (tidy(els.title.value)) q.set('title', tidy(els.title.value));
+        people().filter((x) => x.name).forEach((x, i) => {
+          q.set(`n${i + 1}`, x.name);
+          if (x.note) q.set(`w${i + 1}`, x.note);
+        });
+      }
       u.search = q.toString(); // spaces become "+": short and clean
       return u.toString();
     }
@@ -245,7 +342,13 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       const m = current();
       els.blurb.textContent = m.blurb;
       els.sinceRow.hidden = !m.needsDate;
-      els.namesRow.hidden = els.noNames.checked;
+      els.namesRow.hidden = !m.notes && els.noNames.checked;
+      els.toBox.hidden = els.noNamesRow.hidden = !!m.notes;
+      els.peopleRow.hidden = !m.notes;
+      if (m.notes) {
+        els.title.placeholder = m.headline;
+        labelPeople(m.notes);
+      }
       els.count.textContent = `${els.msg.value.length} / 280`;
       const link = buildLink();
       els.out.value = link;
@@ -280,7 +383,7 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
           t1.className = 'truncate text-sm font-medium';
           t1.textContent = `${r.title}${r.to ? ' → ' + r.to : ''}`;
           const t2 = document.createElement('p');
-          t2.className = 'truncate text-xs text-white/45';
+          t2.className = 'truncate text-xs text-white/65';
           t2.textContent = new Date(r.at).toLocaleString();
           text.append(t1, t2);
           const btn = document.createElement('button');
@@ -293,11 +396,15 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
         }),
       );
     }
+    function recipients(m: AdminMode) {
+      if (m.notes) return people().map((x) => x.name).filter(Boolean).join(', ');
+      return els.noNames.checked ? '' : tidy(els.to.value);
+    }
     function remember() {
       const m = current();
       const link = buildLink();
       const list = store.get<Recent[]>(RECENT, []).filter((r) => r.url !== link);
-      list.unshift({ url: link, title: m.title, emoji: m.emoji, to: els.noNames.checked ? '' : tidy(els.to.value), at: Date.now() });
+      list.unshift({ url: link, title: m.title, emoji: m.emoji, to: recipients(m), at: Date.now() });
       store.set(RECENT, list.slice(0, 20));
       renderRecent();
     }
@@ -367,9 +474,15 @@ const label = 'mb-1.5 block text-xs font-semibold tracking-[0.18em] text-white/6
       update();
     });
     els.from.addEventListener('change', () => store.set(FROM, tidy(els.from.value)));
-    [els.to, els.from, els.msg, els.since].forEach((el) => el.addEventListener('input', () => update()));
+    [els.to, els.from, els.msg, els.since, els.title, els.people].forEach((el) => el.addEventListener('input', () => update()));
+
+    els.addPerson.addEventListener('click', () => {
+      addPerson();
+      update();
+    });
 
     // ---- init ----
+    addPerson(false);
     els.from.value = store.get<string>(FROM, '');
     fillPresets();
     renderRecent();

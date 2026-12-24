@@ -3,15 +3,24 @@
  * Values are only ever written with textContent (never innerHTML).
  */
 
+/** Most people one stockings page can hold (params n1…n6 / w1…w6). */
+export const MAX_PEOPLE = 6;
+const SLOTS = Array.from({ length: MAX_PEOPLE }, (_, i) => i + 1);
+
 export interface Params {
   to: string;
   from: string;
   msg: string;
   /** YYYY-MM-DD, already validated. */
   since: string;
+  /** Custom headline (stockings page). */
+  title: string;
+  /** Names and notes, one slot per person (stockings page); '' where not given. */
+  names: string[];
+  notes: string[];
 }
 
-const LIMITS = { to: 40, from: 40, msg: 280 } as const;
+const LIMITS = { to: 40, from: 40, msg: 280, title: 60, name: 24, note: 200 } as const;
 
 function clean(value: string | null, max: number): string {
   if (!value) return '';
@@ -32,6 +41,9 @@ export function readParams(search = location.search): Params {
     from: clean(q.get('from'), LIMITS.from),
     msg: clean(q.get('msg'), LIMITS.msg),
     since: validSince,
+    title: clean(q.get('title'), LIMITS.title),
+    names: SLOTS.map((n) => clean(q.get(`n${n}`), LIMITS.name)),
+    notes: SLOTS.map((n) => clean(q.get(`w${n}`), LIMITS.note)),
   };
 }
 
